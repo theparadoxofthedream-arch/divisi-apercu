@@ -339,8 +339,8 @@ function svgOf(list){
     if(nb<=0) continue;
     var edge=MX+nb*BW;
     if(s===0){
-      o.push('<text x="'+(MX+BW*3)+'" y="10" font-size="13" font-weight="700" text-anchor="middle" fill="#0C1420">Thème orchestral</text>');
-      o.push('<text x="'+edge+'" y="22" font-size="6.6" text-anchor="end" fill="#5D6B79">Divisi · conducteur · ré mineur (1♭) · mesures 1 à '+NBARS+'</text>');
+      o.push('<text x="'+(MX+BW*3)+'" y="10" font-size="19" font-weight="700" text-anchor="middle" fill="#1A2B44">Thème orchestral</text>');
+      o.push('<text x="'+edge+'" y="24" font-size="7.4" font-style="italic" text-anchor="end" fill="#5D6B79">Divisi · conducteur · ré mineur (1♭) · mesures 1 à '+NBARS+'</text>');
     }
     for(var bn=1;bn<nb;bn++) o.push('<text x="'+(MX+bn*BW)+'" y="'+(y0-6)+'" font-size="7" text-anchor="middle" fill="#5D6B79">'+(s*PER+bn+1)+'</text>');
     list.forEach(function(st,i){
@@ -414,7 +414,7 @@ function init(){
     '<button class="scbtn" data-m="instruments">Instruments</button>'+
     '<select id="scsel" class="scsel"></select><span style="flex:1"></span><button class="scbtn" id="scadd" title="Ajouter une mesure">＋ Mesure</button><span class="scl">|</span><button class="scbtn" id="sczo" title="Dézoomer">−</button><button class="scbtn" id="sczi" title="Zoomer">+</button><span class="sczk" id="sczk">100 %</span>'+
     '<span class="scl" id="scfoot">Lecture seule</span></div>'+
-    '<div class="scbar" id="scbar2"></div>'+'<div class="scsheet"><div class="scpage" id="scpage"></div></div></div>';
+    '<div class="scbar2" id="scbar2"></div>'+'<div class="scsheet"><div class="scpage" id="scpage"></div></div></div>';
   refs.parentNode.appendChild(view);
   document.addEventListener("keydown",function(e){ if(e.key==="6")tab.click(); });
   var page=view.querySelector("#scpage"), sel=view.querySelector("#scsel"), foot=view.querySelector("#scfoot");
@@ -528,23 +528,37 @@ function init(){
   var scadd=view.querySelector("#scadd");
   if(scadd)scadd.onclick=function(){ NBARS+=1; if(window.DIVPR&&window.DIVPR.setBars)window.DIVPR.setBars(NBARS); draw(); };
   var bar2=view.querySelector("#scbar2");
-  function chip(k,v,txt,ttl,on){ return '<button class="scchip'+(on?" on":"")+'" data-k="'+k+'" data-v="'+v+'" title="'+ttl+'">'+txt+'</button>'; }
-  function lab(l){ return '<span class="scl">'+l+'</span>'; }
+  function chipC(k,v,g,l,ttl,on){ return '<button class="scchip'+(on?" on":"")+'" data-k="'+k+'" data-v="'+v+'" title="'+ttl+'"><b>'+g+'</b><i>'+l+'</i></button>'; }
+  function grp(t,inner){ return '<div class="scgrp"><span class="scgl">'+t+'</span><div class="scgr">'+inner+'</div></div>'; }
   if(bar2){
-    var pal=[];
-    pal.push(lab("Notes"));
-    [["4","\u{1D15C}","Ronde"],["2","\u{1D15D}","Blanche"],["1","\u2669","Noire"],["0.5","\u266A","Croche"],["0.25","\u{1D15F}","Double"]].forEach(function(x){ pal.push(chip("dur",x[0],x[1],"Note : "+x[2],x[0]==="1")); });
-    pal.push(chip("dot","1","Pointée","Note pointée",false));
-    pal.push(chip("trip","1","Triolet","Triolet",false));
-    pal.push(lab("Silences"));
-    [["4","Ronde"],["2","Blanche"],["1","Noire"],["0.5","Croche"],["0.25","Double"]].forEach(function(x){ pal.push(chip("rest",x[0],"\u{1D13D}",x[1],false)); });
-    pal.push(lab("Articulations"));
-    ["Staccato","Tenuto","Accent","Legato","Aucune"].forEach(function(x,i){ pal.push(chip("art",String(i),x,x,false)); });
-    pal.push(lab("Dynamiques"));
-    ["pp","p","mp","mf","f","ff"].forEach(function(x){ pal.push(chip("dyn",x,x,x,x==="mf")); });
-    pal.push(chip("erase","1","Gomme","Effacer une note",false));
-    pal.push('<span class="schint" id="schint"></span>');
-    bar2.innerHTML=pal.join("");
+    var r1="", r2="";
+    r1+=grp("Notes",
+      chipC("dur","4","\u{1D15C}","Ronde","Ronde")+
+      chipC("dur","2","\u{1D15D}","Blanche","Blanche",true)+
+      chipC("dur","1","\u2669","Noire","Noire")+
+      chipC("dur","0.5","\u266A","Croche","Croche")+
+      chipC("dur","0.25","\u{1D15F}","Double","Double-croche")+
+      chipC("dot","1","\u00B7","Point\u00e9e","Note point\u00e9e")+
+      chipC("trip","1","3","Triolet","Triolet"));
+    r1+=grp("Silences",
+      chipC("rest","4","\u{1D13B}","Ronde","Silence de ronde")+
+      chipC("rest","2","\u{1D13C}","Blanche","Silence de blanche")+
+      chipC("rest","1","\u{1D13D}","Noire","Silence de noire")+
+      chipC("rest","0.5","\u{1D13E}","Croche","Silence de croche")+
+      chipC("rest","0.25","\u{1D13F}","Double","Silence de double"));
+    r1+=grp("Articulations",
+      chipC("art","0","\u00B7","Staccato","Staccato",true)+
+      chipC("art","1","\u2014","Tenuto","Tenuto")+
+      chipC("art","2",">","Accent","Accent")+
+      chipC("art","3","\u2312","Legato","Legato")+
+      chipC("art","4","\u00D8","Aucune","Aucune articulation"));
+    r2+=grp("Dynamiques",
+      ["pp","p","mp","mf","f","ff"].map(function(x){ return chipC("dyn",x,x,"","Nuance "+x,x==="mf"); }).join("")+
+      chipC("dyn","Cresc.","<","Cresc.","Crescendo")+
+      chipC("dyn","Decresc.",">","Decresc.","Decrescendo"));
+    r2+=grp("Gomme", chipC("erase","1","\u232B","Gomme","Effacer une note au clic"));
+    r2+='<span class="schint" id="schint"></span>';
+    bar2.innerHTML='<div class="scbrow">'+r1+'</div><div class="scbrow">'+r2+'</div>';
   }
   function effDur(){ var d=DUR*(DOTTED?1.5:1)*(TRIPLET?2/3:1); return Math.max(0.125,Math.round(d*100)/100); }
   function hint(){ var el=view.querySelector("#schint"); if(!el)return;
@@ -1578,10 +1592,18 @@ $("#right").textContent = "Divisi 1.0 · maquette interactive";
 .sczk{font-size:10px;color:var(--mut);min-width:44px;text-align:center}
 .scpage{position:relative}
 .scghost{position:absolute;z-index:9;background:#0C1420;color:#fff;font:600 10.5px/1.2 system-ui,sans-serif;padding:4px 7px;border-radius:6px;pointer-events:none;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.28)}
-.scchip{font:inherit;font-size:11px;padding:3px 8px;border-radius:8px;border:1px solid transparent;background:transparent;color:#3A4956;cursor:pointer}
-.scchip:hover{background:#DCE3E9}
-.scchip.on{background:#fff;border-color:var(--edg);font-weight:700}
-.schint{font-size:9.5px;color:var(--mut);margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scbar2{display:flex;flex-direction:column;gap:6px;background:#0E2A5A;border-radius:10px;padding:6px;flex:0 0 auto}
+.scbrow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.scgrp{background:#33548C;border-radius:9px;padding:3px 5px 4px}
+.scgl{display:block;font-size:7px;letter-spacing:.15em;color:#C6D5EC;text-transform:uppercase;margin:0 0 2px 3px;font-weight:700}
+.scgr{display:flex;gap:2px;align-items:flex-end}
+.scchip{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:33px;padding:2px 5px 3px;border:0;border-radius:7px;background:transparent;color:#fff;cursor:pointer;font:inherit}
+.scchip b{font-size:15px;line-height:1;font-weight:400}
+.scchip i{font-size:6.6px;font-style:normal;color:#D3E0F2;letter-spacing:.02em}
+.scchip:hover{background:rgba(255,255,255,.16)}
+.scchip.on{background:#fff;color:#12233F}
+.scchip.on i{color:#2A3E5C}
+.schint{color:#DCE7F5;font-size:9.5px;margin-left:auto;align-self:center;padding-right:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </body>
 </html>
