@@ -420,24 +420,68 @@ $("#rows").innerHTML = Array.from({length:22},()=>`<div class="rowline"></div>`)
 
 /* ---------- clips ---------- */
 const clipsEl = $("#clips");
+const TRACKNAMES = TRACKS.filter(t=>t[0]!=="p").map(t=>t[1]);
+const SEAT = [["Cordes",0,5,"#3d6b39"],["Bois",6,9,"#2f6b74"],["Cuivres",10,13,"#8a5f1f"],["Percussions",14,17,"#7a4038"]];
+function seatOf(row){
+  for(let i=0;i<SEAT.length;i++){ const f=SEAT[i]; if(row>=f[1]&&row<=f[2]) return {fam:f[0],col:f[3]}; }
+  return {fam:"Libre", col:"#3f4a63"};
+}
+function trackAt(row){ return TRACKNAMES[row] || "Piste libre"; }
+function highlightRow(row){
+  $$("#rows .rowline").forEach((l,i)=>l.classList.toggle("droptarget", i===row));
+}
+function refreshSide(row,label){
+  const kvs = $$("#side .kv");
+  const val = k => { const sp = k.querySelectorAll("span"); return sp[1]; };
+  const seat = seatOf(row);
+  if(kvs[0]) val(kvs[0]).textContent = trackAt(row);
+  if(kvs[1]) val(kvs[1]).textContent = seat.fam;
+  if(kvs[2]) val(kvs[2]).textContent = seat.fam;
+  if(kvs[3]) val(kvs[3]).textContent = label;
+}
 CLIPS.forEach(([row,bar,len,label])=>{
   const d = document.createElement("div");
   d.className = "clip";
   d.style.left = (bar*BAR)+"px";
   d.style.width = (len*BAR-6)+"px";
   d.style.top = (row*29+4)+"px";
+  d.style.background = seatOf(row).col;
   d.textContent = label;
+  d.title = label + " · " + trackAt(row);
+  let curRow = row;
   d.onpointerdown = e=>{
     e.preventDefault();
     d.setPointerCapture(e.pointerId);
     d.classList.add("sel");
-    const startX = e.clientX, startLeft = parseFloat(d.style.left);
+    const startX = e.clientX, startY = e.clientY;
+    const startLeft = parseFloat(d.style.left), startTop = parseFloat(d.style.top);
+    let row2 = curRow;
     const move = ev=>{
       const l = Math.max(0, startLeft + (ev.clientX-startX));
       d.style.left = Math.round(l/BAR)*BAR + "px";
+      let r = Math.round((startTop + (ev.clientY-startY) - 4)/29);
+      r = Math.max(0, Math.min(20, r));
+      if(r!==row2){ row2=r; d.style.top=(r*29+4)+"px"; }
+      highlightRow(row2);
     };
-    const up = ()=>{ d.removeEventListener("pointermove",move); d.removeEventListener("pointerup",up); };
-    d.addEventListener("pointermove",move); d.addEventListener("pointerup",up);
+    const up = ()=>{
+      d.removeEventListener("pointermove",move);
+      d.removeEventListener("pointerup",up);
+      highlightRow(-1);
+      if(row2!==curRow){
+        curRow = row2;
+        d.dataset.row = row2;
+        const seat = seatOf(row2);
+        d.style.background = seat.col;
+        d.title = label + " · " + trackAt(row2);
+        const leftEl = $("#left"), old = leftEl.textContent;
+        leftEl.textContent = label + " \u2192 " + trackAt(row2) + " · " + seat.fam + " · m\u00eame motif";
+        setTimeout(()=>{ leftEl.textContent = old; }, 4000);
+        refreshSide(row2, label);
+      }
+    };
+    d.addEventListener("pointermove",move);
+    d.addEventListener("pointerup",up);
   };
   clipsEl.appendChild(d);
 });
@@ -638,6 +682,7 @@ $("#right").textContent = "Divisi 1.0 · maquette interactive";
 </script>
 
 <style>
+.rowline.droptarget{background:rgba(255,255,255,.10)!important;outline:1px solid rgba(120,140,255,.75);outline-offset:-1px}
 /* ---- icônes du transport ---- */
 .tbtn .tic{width:20px;height:20px;display:block}
 .bpmpill{display:flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:12px;background:#3B3EAF;color:#fff}
