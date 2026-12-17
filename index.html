@@ -50,6 +50,9 @@ body{
 .pb{flex:1;overflow:auto;padding:6px}
 .tracks .pupitre{display:flex;justify-content:space-between;align-items:center;background:var(--hd);border-radius:8px;height:28px;padding:0 8px;margin:4px 2px 2px;font-size:11.5px;font-weight:700;cursor:pointer}
 .tracks .pupitre em{font-style:normal;font-weight:400;font-size:9.5px;color:var(--mut)}
+.tracks .pupitre .pgtools{display:flex;align-items:center;gap:4px}
+.tracks .pupitre .ms{width:20px;height:16px;font-size:9px;border-radius:4px}
+.tracks .pupitre .pgname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tr{display:flex;align-items:center;gap:6px;height:27px;margin:0 2px 2px;padding:0 6px;border-radius:9px;background:var(--soft);border:1px solid var(--edg);cursor:pointer}
 .tr .dot{width:8px;height:8px;border-radius:50%;background:var(--grn);border:1px solid var(--gdk);flex:0 0 auto}
 .tr .nm{flex:1;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -58,24 +61,27 @@ body{
 .ms.on.mute{background:#B4553F;border-color:#B4553F;color:#fff}
 .ms.on.solo{background:var(--gdk);border-color:var(--gdk);color:#fff}
 .gain{font-size:9.5px;color:#33424F;border:1px solid var(--edg);background:#fff;border-radius:5px;padding:1px 4px}
-.arr{position:relative;overflow:hidden;flex:1;min-height:0;background:var(--panel);border-radius:10px}
-.ruler{height:24px;background:var(--hd);display:flex;position:relative;border-radius:10px 10px 0 0;overflow:hidden}
-.ruler b{font-size:9px;font-weight:400;color:#2E3D4C;min-width:41.5px;padding-left:5px;line-height:24px;border-left:1px solid var(--line)}
-.grid{position:absolute;inset:24px 0 0 0;overflow:hidden}
-.rowline{height:29px;border-bottom:1px solid rgba(174,185,196,.6);position:relative}
-.rowline:nth-child(even){background:var(--alt)}
-.rowline:nth-child(4n){background:#DCE3E9}
+.arr{position:relative;overflow:hidden;flex:1;min-height:0;background:#141414;border-radius:10px}
+.ruler{height:26px;background:#1E1E1E;display:flex;position:relative;border-radius:10px 10px 0 0;overflow:hidden;border-bottom:1px solid #0C0C0C;box-shadow:inset 0 -1px 0 rgba(255,255,255,.04)}
+.ruler b{font-size:9.5px;font-weight:400;color:#8C929B;min-width:41.5px;padding-left:5px;line-height:26px;border-left:1px solid #333;box-sizing:border-box}
+.grid{position:absolute;inset:26px 0 0 0;overflow:hidden}
+.rowline{height:29px;border-bottom:1px solid #0D0D0D;position:relative;background:#1B1B1B}
+.rowline:nth-child(even){background:#212121}
+.rowline:hover{background:#262626}
 .vlines{position:absolute;inset:0;pointer-events:none;
-  background:repeating-linear-gradient(to right, rgba(174,185,196,.75) 0 1px, transparent 1px 41.5px);
+  background:repeating-linear-gradient(to right, rgba(255,255,255,.055) 0 1px, transparent 1px 41.5px);
 }
 .vlines::after{content:"";position:absolute;inset:0;
-  background:repeating-linear-gradient(to right, rgba(142,156,173,.9) 0 1.4px, transparent 1.4px 166px);}
-.clip{position:absolute;height:21px;background:#fff;border:1.8px solid var(--grn);border-radius:6px;
-  font-size:9px;color:#26333F;padding:3px 7px;cursor:grab;white-space:nowrap;overflow:hidden;top:4px}
+  background:repeating-linear-gradient(to right, rgba(255,255,255,.14) 0 1.4px, transparent 1.4px 166px);}
+.clip{position:absolute;height:21px;background:#4C7A3F;border:1px solid rgba(255,255,255,.3);border-radius:4px;
+  font-size:9.5px;color:#F3F7F1;padding:3px 7px 0;cursor:grab;white-space:nowrap;overflow:hidden;top:4px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 1px 2px rgba(0,0,0,.5)}
+.clip .pv{position:absolute;left:0;right:0;bottom:2px;height:4px;opacity:.75;
+  background:repeating-linear-gradient(to right,rgba(255,255,255,.55) 0 3px,transparent 3px 8px)}
 .clip:active{cursor:grabbing}
-.clip.sel{background:#E4F3DC;box-shadow:0 0 0 1px var(--gdk)}
-.playhead{position:absolute;top:0;bottom:0;width:2px;background:var(--gdk);pointer-events:none}
-.playhead::before{content:"";position:absolute;top:-4px;left:-5px;border:6px solid transparent;border-top-color:var(--gdk)}
+.clip.sel{outline:1.5px solid #fff;outline-offset:0;box-shadow:0 1px 3px rgba(0,0,0,.6)}
+.playhead{position:absolute;top:0;bottom:0;width:1.5px;background:#EDEDED;pointer-events:none;box-shadow:0 0 7px rgba(255,255,255,.4)}
+.playhead::before{content:"";position:absolute;top:-4px;left:-5px;border:6px solid transparent;border-top-color:#EDEDED}
 .status{height:30px;background:var(--panel);border-radius:15px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:10.5px;color:var(--mut)}
 .view{display:none;height:100%;min-height:0}
 .view.on{display:flex;flex-direction:column}
@@ -304,19 +310,44 @@ $("#tools").innerHTML = TOOLS.map(([k,n],i)=>
 /* ---------- pistes ---------- */
 const tl = $("#tracklist");
 let firstTrack = null;
+let gIdx = -1;
 TRACKS.forEach(([kind,name,n],idx)=>{
   if(kind==="p"){
-    tl.insertAdjacentHTML("beforeend",`<div class="pupitre"><span>${name}</span><em>${n} pistes</em></div>`);
+    gIdx++;
+    const gi = gIdx;
+    const d = document.createElement("div");
+    d.className = "pupitre";
+    d.dataset.g = gi;
+    d.innerHTML = '<span class="pgname">'+name+'</span>'
+      + '<span class="pgtools">'
+      + '<span class="ms mute" data-role="gm" title="Muet du pupitre">M</span>'
+      + '<span class="ms solo" data-role="gs" title="Solo du pupitre">S</span>'
+      + '<em>'+n+' pistes</em></span>';
+    d.onclick = e=>{
+      const role = e.target.dataset ? e.target.dataset.role : null;
+      if(role==="gm" || role==="gs"){
+        const on = e.target.classList.toggle("on");
+        const cls = role==="gm" ? "mute" : "solo";
+        $('.tr[data-g="'+gi+'"] .ms.'+cls).forEach(x=>x.classList.toggle("on", on));
+        e.stopPropagation();
+        return;
+      }
+      const kids = $('.tr[data-g="'+gi+'"]');
+      const hide = kids.length && kids[0].style.display !== "none";
+      kids.forEach(k=>{ k.style.display = hide ? "none" : ""; });
+    };
+    tl.appendChild(d);
   }else{
     const el = document.createElement("div");
     el.className = "tr"+(idx===1?" sel":"");
-    el.innerHTML = `<i class="dot"></i><span class="nm">${name}</span>
-      <span class="ms mute">M</span><span class="ms solo">S</span><span class="gain">-6</span>`;
+    el.dataset.g = gIdx;
+    el.innerHTML = '<i class="dot"></i><span class="nm">'+name+'</span>'
+      + '<span class="ms mute">M</span><span class="ms solo">S</span><span class="gain">-6</span>';
     el.onclick = e=>{
       if(e.target.classList.contains("ms")){
         e.target.classList.toggle("on"); return;
       }
-      $$(".tr").forEach(t=>t.classList.remove("sel"));
+      $(".tr").forEach(t=>t.classList.remove("sel"));
       el.classList.add("sel");
       $("#sideTitle").textContent = "Inspecteur · "+name;
       $("#left").textContent = name+" · piste sélectionnée · 001.01.000";
@@ -333,13 +364,15 @@ $("#rows").innerHTML = Array.from({length:22},()=>`<div class="rowline"></div>`)
 
 /* ---------- clips ---------- */
 const clipsEl = $("#clips");
+const FAMC = row=> row<=5 ? "#4C7A3F" : row<=9 ? "#2E6E78" : row<=13 ? "#95631F" : row<=17 ? "#7A4A3E" : "#4A5A7A";
 CLIPS.forEach(([row,bar,len,label])=>{
   const d = document.createElement("div");
   d.className = "clip";
   d.style.left = (bar*BAR)+"px";
   d.style.width = (len*BAR-6)+"px";
   d.style.top = (row*29+4)+"px";
-  d.textContent = label;
+  d.style.background = FAMC(row);
+  d.innerHTML = '<span class="cn">'+label+'</span><i class="pv"></i>';
   d.onpointerdown = e=>{
     e.preventDefault();
     d.setPointerCapture(e.pointerId);
