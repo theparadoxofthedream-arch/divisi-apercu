@@ -137,6 +137,47 @@ h3.sec{font-size:9px;letter-spacing:.12em;color:var(--mut);margin:10px 12px 0}
   .arr{height:60vh}
 }
 </style>
+<style>
+/* ---------- banques ---------- */
+.banks{display:grid;grid-template-columns:200px minmax(0,1fr) 238px;gap:8px;height:100%;min-height:0}
+.kappa{background:var(--panel);border-radius:10px;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.bklist{overflow:auto;padding:4px;flex:1;min-height:0}
+.bkl{display:flex;align-items:center;gap:7px;padding:6px 7px;border-radius:8px;cursor:pointer;font-size:11.5px}
+.bkl:hover{background:#DCE3E9}
+.bkl.on{background:#fff;border:2px solid var(--grn);padding:4px 5px}
+.bkl .d{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.bkl .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bkl .nm i{display:block;font-style:normal;font-size:9.5px;color:var(--mut)}
+.bkl .sz{font-size:9.5px;color:var(--mut);flex:0 0 auto}
+.bkleft{padding:6px 8px 8px;border-top:1px solid var(--line);flex:0 0 auto}
+.bkbtn{border:1px solid var(--edg);background:#fff;border-radius:7px;font-size:10.5px;padding:4px 9px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.bkbtn:hover{background:#EDF1F4}
+.bkbtn.go{background:var(--grn);border-color:var(--gdk);font-weight:600}
+.bkdrop{border:1.5px dashed #9FAEBD;border-radius:9px;padding:9px 8px;text-align:center;background:#E7ECF1;font-size:9.5px;color:var(--mut);margin-top:6px;line-height:1.35}
+.bkdrop.over{border-color:var(--gdk);background:#E9F6E4}
+.bkdrop b{display:block;color:var(--ink);font-size:11px;margin-bottom:2px}
+.bkin{width:100%;height:26px;border:1px solid var(--edg);border-radius:7px;padding:0 8px;font:inherit;font-size:11px;background:#fff;color:var(--ink);outline:none}
+.bktab{width:100%;border-collapse:collapse;font-size:10.5px}
+.bktab th{text-align:left;font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:4px 6px;border-bottom:1px solid var(--line);font-weight:600}
+.bktab td{padding:5px 6px;border-bottom:1px solid #D8DFE5;white-space:nowrap}
+.bkrow{cursor:pointer}
+.bkrow:hover td{background:#DCE3E9}
+.bkrow.on td{background:#fff}
+.badge{font-size:8.5px;padding:1px 6px;border-radius:8px;background:#E3E9EE;color:#4A5A68;border:1px solid var(--edg);display:inline-block}
+.badge.ok{background:var(--grn);border-color:var(--gdk);color:#1F3A1B}
+.bkdet{padding:9px 11px 12px;overflow:auto;flex:1;min-height:0}
+.bkdet h3{margin:0 0 1px;font-size:12.5px}
+.bkdet .sub{font-size:9.5px;color:var(--mut);margin-bottom:7px}
+.bkdet .kv2{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;padding:3px 0;border-bottom:1px solid #D8DFE5}
+.bkdet .kv2 span:first-child{color:var(--mut)}
+.bkdet .kv2 span:last-child{text-align:right}
+.bkdet select{font:inherit;font-size:10.5px;border:1px solid var(--edg);border-radius:6px;padding:2px 3px;background:#fff;max-width:132px}
+.bkpath{font-size:9px;color:#5D6B79;word-break:break-all;padding:3px 0 4px}
+.bkfoot{margin-top:8px;font-size:9.5px;color:var(--mut);line-height:1.4}
+#bktoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(8px);background:#0C1420;color:#fff;font-size:11.5px;padding:8px 14px;border-radius:9px;opacity:0;transition:.18s;pointer-events:none;z-index:60}
+#bktoast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:900px){.banks{grid-template-columns:1fr;grid-auto-rows:minmax(0,auto);overflow:auto}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -239,6 +280,7 @@ if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded
         <div class="tab" data-view="insp">Inspecteur</div>
         <div class="tab" data-view="mix">Mixage</div>
         <div class="tab" data-view="refs">Références</div>
+        <div class="tab" data-view="banks">Banques</div>
       </div>
     </div>
 
@@ -300,7 +342,8 @@ if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded
           <div class="ph">Inspecteur · Violons 1</div>
           <div class="ins" style="overflow:auto">
             <h4>INSTRUMENT</h4>
-            <div class="kv"><span>Banque</span><span>Spitfire Symphony</span></div>
+            <div class="kv"><span>Banque</span><span id="insBank">Spitfire Symphony</span></div>
+            <div class="kv"><span>Bibliothèque</span><span><button class="bkbtn" id="insBankBtn" style="padding:1px 8px">Charger…</button></span></div>
             <div class="kv"><span>Patch</span><span>Violins 1 · Legato</span></div>
             <div class="kv"><span>Sortie</span><span>Cordes — St. Out 1</span></div>
             <div class="kv"><span>Voies</span><span>16 · polyphonie 64</span></div>
@@ -336,6 +379,29 @@ if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded
           <div style="padding:0 12px 8px" id="heights"></div>
           <h3 class="sec">BOUTONS</h3>
           <div style="padding:0 12px 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center" id="states"></div>
+        </div>
+      </div>
+
+      <!-- BANQUES -->
+      <div class="view" data-view="banks">
+        <div class="banks">
+          <div class="kappa">
+            <div class="ph">Bibliothèques <span id="bkcount" style="font-weight:400;color:var(--mut)">5</span></div>
+            <div class="bklist" id="bklist"></div>
+            <div class="bkleft">
+              <button class="bkbtn" id="bkscan" style="width:100%">Rescanner les dossiers</button>
+              <div class="bkdrop" id="bkdrop"><b>Charger une banque</b>Déposer un dossier, un .zip ou un .nicnt ici.<button class="bkbtn" id="bkpick" style="margin-top:6px">Parcourir…</button><input type="file" id="bkfile" webkitdirectory multiple style="display:none"></div>
+            </div>
+          </div>
+          <div class="kappa">
+            <div class="ph">Instruments <span id="bkhead" style="font-weight:400;color:var(--mut)">—</span></div>
+            <div style="padding:6px 6px 0"><input id="bkq" class="bkin" placeholder="Rechercher un instrument"></div>
+            <div id="bktabwrap" style="overflow:auto;padding:6px;flex:1;min-height:0"></div>
+          </div>
+          <div class="kappa">
+            <div class="ph">Chargement</div>
+            <div class="bkdet" id="bkdet"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -511,6 +577,138 @@ function togglePlay(){
 function stop(){ playing=false; clearInterval(timer); $("#play").innerHTML="&#9654;"; $("#play").classList.remove("on"); }
 function rewind(){ pos=0; paint(); }
 paint();
+
+
+/* ---------- banques ---------- */
+const BANKS = [
+ {ed:"Orchestral Tools",n:"Berlin Series",eng:"Kontakt 7",size:"412 Go",path:"D:/Banques/Orchestral Tools/Berlin Series",ok:true,ins:[
+  ["Violons I",18,"38 Go","5 micros",true],["Violons II",18,"38 Go","5 micros",true],["Altos",16,"31 Go","5 micros",true],
+  ["Violoncelles",18,"41 Go","5 micros",true],["Contrebasses",12,"22 Go","5 micros",false],["Cors",14,"26 Go","4 micros",true],
+  ["Trompettes",12,"19 Go","4 micros",false],["Trombones",10,"17 Go","4 micros",false],["Tuba",8,"9 Go","3 micros",false],
+  ["Percussions",26,"34 Go","6 micros",false]]},
+ {ed:"Spitfire Audio",n:"BBC Symphony Orchestra",eng:"Spitfire Player",size:"198 Go",path:"E:/Banques/Spitfire/BBCSO",ok:true,ins:[
+  ["Violins 1",24,"21 Go","4 micros",true],["Violas",20,"17 Go","4 micros",false],["Cellos",20,"18 Go","4 micros",false],
+  ["Basses",12,"12 Go","4 micros",false],["Horns a4",12,"9 Go","3 micros",false]]},
+ {ed:"Cinematic Studio",n:"CSS · Strings",eng:"Kontakt 7",size:"96 Go",path:"E:/Banques/Cinematic Studio/Strings",ok:true,ins:[
+  ["Legato Ensemble",22,"26 Go","3 micros",false],["Sordino",18,"19 Go","3 micros",false],["Bartok Pizz",12,"8 Go","3 micros",false]]},
+ {ed:"Vienna Symphonic",n:"Synchron Strings Pro",eng:"Synchron Player",size:"74 Go",path:"E:/Banques/VSL/Synchron",ok:true,ins:[
+  ["Violons",20,"22 Go","6 micros",false],["Altos",18,"18 Go","6 micros",false],["Violoncelles",18,"19 Go","6 micros",false]]},
+ {ed:"Strezov Sampling",n:"Afflatus Strings",eng:"Kontakt 6",size:"63 Go",path:"F:/Banques/Strezov/Afflatus",ok:false,ins:[
+  ["Scene d’Amour",16,"14 Go","2 micros",false],["Symphonic",14,"12 Go","2 micros",false]]}
+];
+var BKD = {bank:0, ins:0, q:"", target:1};
+
+function bkSay(m){
+  var d=document.getElementById("bktoast");
+  if(!d){ d=document.createElement("div"); d.id="bktoast"; document.body.appendChild(d); }
+  d.textContent=m; d.className="on";
+  clearTimeout(bkSay._t); bkSay._t=setTimeout(function(){ d.className=""; },2400);
+}
+
+function renderBanks(){
+  var l=document.getElementById("bklist"); if(!l) return;
+  var b=BANKS[BKD.bank];
+  l.innerHTML = BANKS.map(function(x,i){
+    return '<div class="bkl'+(BKD.bank===i?' on':'')+'" data-b="'+i+'">'+
+      '<span class="d" style="background:'+(x.ok?'#BEEBAB':'#EFD79A')+';border:1px solid '+(x.ok?'#4E7A44':'#A98B32')+'"></span>'+
+      '<span class="nm">'+x.ed+'<i>'+x.n+'</i></span><span class="sz">'+x.size+'</span></div>';
+  }).join("");
+  document.getElementById("bkcount").textContent = BANKS.length;
+
+  var list=b.ins.map(function(x,i){return {x:x,i:i};}).filter(function(o){
+    return !BKD.q || o.x[0].toLowerCase().indexOf(BKD.q.toLowerCase())>=0;
+  });
+  document.getElementById("bkhead").textContent = b.eng+" · "+b.ins.length;
+  document.getElementById("bktabwrap").innerHTML =
+    '<table class="bktab"><thead><tr><th>Instrument</th><th>Art.</th><th>Taille</th><th>Micros</th><th>État</th><th></th></tr></thead><tbody>'+
+    list.map(function(o){
+      var x=o.x, i=o.i;
+      return '<tr class="bkrow'+(BKD.ins===i?' on':'')+'" data-i="'+i+'">'+
+        '<td class="nmc">'+x[0]+'</td><td>'+x[1]+'</td><td>'+x[2]+'</td><td>'+x[3]+'</td>'+
+        '<td>'+(x[4]?'<span class="badge ok">chargé</span>':'<span class="badge">sur disque</span>')+'</td>'+
+        '<td><button class="bkbtn" data-load="'+i+'">Charger</button></td></tr>';
+    }).join("")+'</tbody></table>';
+
+  var x=b.ins[BKD.ins]||b.ins[0];
+  var opts = TRACKS.map(function(t,i){
+    if(t[0]!=="t") return "";
+    return '<option value="'+i+'"'+(BKD.target===i?' selected':'')+'>'+t[1]+'</option>';
+  }).join("");
+  document.getElementById("bkdet").innerHTML =
+    '<h3>'+x[0]+'</h3><div class="sub">'+b.ed+' · '+b.n+'</div>'+
+    '<div class="kv2"><span>Moteur</span><span>'+b.eng+'</span></div>'+
+    '<div class="kv2"><span>Articulations</span><span>'+x[1]+'</span></div>'+
+    '<div class="kv2"><span>Taille</span><span>'+x[2]+'</span></div>'+
+    '<div class="kv2"><span>Micros</span><span>'+x[3]+'</span></div>'+
+    '<div class="kv2"><span>Pupitre cible</span><select id="bktgt">'+opts+'</select></div>'+
+    '<div class="bkpath">'+b.path+'</div>'+
+    '<button class="bkbtn go" id="bkload" style="width:100%;padding:6px">Charger dans le pupitre</button>'+
+    '<button class="bkbtn" id="bknew" style="width:100%;margin-top:5px">Charger et créer une piste</button>'+
+    '<div class="bkfoot">Chargement en deux temps : la fiche apparaît, les échantillons arrivent derrière. Une articulation de secours reste jouable pendant l’indexation.</div>';
+
+  Array.prototype.forEach.call(l.querySelectorAll("[data-b]"),function(e){
+    e.onclick=function(){ BKD.bank=+e.getAttribute("data-b"); BKD.ins=0; renderBanks(); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("#bktabwrap .bkrow"),function(e){
+    e.onclick=function(ev){
+      if(ev.target.getAttribute && ev.target.getAttribute("data-load")!==null) return;
+      BKD.ins=+e.getAttribute("data-i"); renderBanks();
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("#bktabwrap [data-load]"),function(e){
+    e.onclick=function(ev){ ev.stopPropagation(); loadBank(+e.getAttribute("data-load")); };
+  });
+  var tg=document.getElementById("bktgt");
+  if(tg) tg.onchange=function(){ BKD.target=+tg.value; };
+  var bl=document.getElementById("bkload");
+  if(bl) bl.onclick=function(){ loadBank(BKD.ins); };
+  var bn=document.getElementById("bknew");
+  if(bn) bn.onclick=function(){ bkSay("Piste créée pour « "+x[0]+" » — chargement lancé"); };
+}
+
+function loadBank(i){
+  var b=BANKS[BKD.bank], x=b.ins[i]; if(!x) return;
+  var t=TRACKS[BKD.target]; if(!t) return;
+  x[4]=true;
+  var cell=document.getElementById("insBank");
+  if(cell) cell.textContent=b.ed+" · "+x[0];
+  renderBanks();
+  bkSay("« "+x[0]+" » chargé dans "+t[1]+" — "+x[1]+" articulations");
+}
+
+function bkBind(){
+  var q=document.getElementById("bkq");
+  if(q) q.oninput=function(){ BKD.q=q.value; renderBanks(); var n=document.getElementById("bkq"); if(n){ n.focus(); n.setSelectionRange(n.value.length,n.value.length); } };
+  var sc=document.getElementById("bkscan");
+  if(sc) sc.onclick=function(){ bkSay("Analyse des dossiers — 5 bibliothèques, 2 148 fichiers d’articulation"); };
+  var pk=document.getElementById("bkpick");
+  if(pk) pk.onclick=function(){ var f=document.getElementById("bkfile"); if(f) f.click(); };
+  var fl=document.getElementById("bkfile");
+  if(fl) fl.onchange=function(){ bkSay("Dossier ajouté — indexation des banques en cours"); };
+  var dp=document.getElementById("bkdrop");
+  if(dp){
+    ["dragover","dragleave","drop"].forEach(function(k){
+      dp.addEventListener(k,function(e){
+        e.preventDefault();
+        dp.classList.toggle("over", k==="dragover");
+        if(k==="drop") bkSay("Banque déposée — indexation en cours");
+      });
+    });
+  }
+  var ib=document.getElementById("insBankBtn");
+  if(ib) ib.onclick=function(){
+    var tab=document.querySelector('.tab[data-view="banks"]');
+    if(tab) tab.click();
+  };
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){
+    if(t.getAttribute("data-view")==="banks") t.addEventListener("click",function(){ renderBanks(); });
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="7"){ var t=document.querySelector('.tab[data-view="banks"]'); if(t) t.click(); }
+  });
+}
+bkBind();
+renderBanks();
 
 /* ---------- onglets ---------- */
 $$(".tab").forEach(t=>{
