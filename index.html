@@ -274,13 +274,15 @@ var mode="all", sec=-1, isel=0, CACHE={};
 var LAYOUT=[];
 var DUR=1, PENCIL=true, NBARS=16, DOTTED=false, TRIPLET=false, REST=false, ART=0, DYN="mf", ERASE=false;
 var ARTN=["Staccato","Tenuto","Accent","Legato","Aucune"];
+var ARTNAME="Staccato";
+var ARTCAT=["Staccato","Staccatissimo","Tenuto","Accent","Marcato","Martelé","Détaché","Louré","Portato","Legato","Glissando","Portamento","Pizzicato","Pizzicato arco","Col legno battuto","Col legno tratto","Sul tasto","Sul ponticello","Flautando","Harmoniques","Tremolo","Tremolo mesuré","Trémolo sul ponticello","Vibrato","Non vibrato","Con sordina","Senza sordina","Sourdine","Cuivré","Ouvert","Bouché","Flutter tongue","Double détaché","Growl","Half valve","Harmon mute","Plunger","Straight mute","Cup mute","Whisper mute","Stopped","Sforzando","Rinforzando","Crescendo","Decrescendo","Smorzando","Morendo","Bartók pizzicato","Ricochet","Sautillé","Jeté","Spiccato","Aucune"];
 var RESTS={};
 var NN=["Do","Do#","Ré","Mi♭","Mi","Fa","Fa#","Sol","Sol#","La","Si♭","Si"];
 function noteName(p){return NN[((p%12)+12)%12]+(Math.floor(p/12)-1);}
 function liveTrack(){ var b=document.querySelector(".flbar b"); return b?b.textContent.trim():""; }
 function patNotes(){
   if(!window.DIVPR) return [];
-  return window.DIVPR.list().map(function(n){ return {b:Math.floor(n.t/4),t:n.t%4,p:n.p,d:n.d,dyn:n.dyn,art:n.a}; });
+  return window.DIVPR.list().map(function(n){ return {b:Math.floor(n.t/4),t:n.t%4,p:n.p,d:n.d,dyn:n.dyn,art:n.a,an:n.artName}; });
 }
 var SYM="font-family:'Noto Music','Segoe UI Symbol','Apple Symbols',serif";
 function lcg(seed){var s=seed>>>0;return function(){s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
@@ -378,6 +380,8 @@ function svgOf(list){
           o.push('<line x1="'+(x+(up?2.9:-2.9))+'" y1="'+y+'" x2="'+(x+(up?2.9:-2.9))+'" y2="'+(y+(up?-ST:ST))+'" stroke="#0C1420" stroke-width=".9"/>');
           if(dur<1) o.push('<path d="M'+(x+(up?2.9:-2.9))+' '+(y+(up?-ST:ST))+' q6 5 1 10" stroke="#0C1420" stroke-width="1" fill="none"/>');
         }
+        if(n.an&&ARTN.indexOf(n.an)<0)o.push('<text x="'+x+'" y="'+(y-ST-3)+'" font-size="'+(5.6*k)+'" font-style="italic" text-anchor="middle" fill="#21303F">'+n.an+'</text>');
+        if(n.art===0&&n.an!=="Tenuto")o.push('<circle cx="'+x+'" cy="'+(y+ST*0.62)+'" r="'+(1.5*k)+'" fill="#0C1420"/>');
         if(n.dyn)o.push('<text x="'+x+'" y="'+(bot+ES+9)+'" font-size="'+(6.4*k)+'" font-style="italic" font-weight="700" text-anchor="middle" fill="#21303F">'+n.dyn+'</text>');
         var a=altOf(n.p);
         if(a)o.push('<text x="'+(x-8)+'" y="'+(y+3)+'" font-size="8" text-anchor="middle" fill="#0C1420">'+a+'</text>');
@@ -510,7 +514,7 @@ function init(){
     var ref=st.bass?dg(43):dg(64);
     var deg=ref+Math.round((st.bot-y)/(ES/2));
     var oct=Math.floor(deg/7), s7=deg-oct*7, pcs=[0,2,4,5,7,9,11];
-    var p=12*(oct+1)+pcs[s7];
+    var p=12*oct+pcs[s7];
     return {st:st,p:p,t:Math.round(tot*2)/2,x:x,y:y};
   }
   page.addEventListener("pointermove",function(e){
@@ -521,12 +525,12 @@ function init(){
     gh.style.display="block";
     gh.style.left=(e.clientX-r.left+14)+"px";
     gh.style.top=(e.clientY-r.top-10)+"px";
-    gh.textContent=noteName(q.p)+"  ·  "+(REST?"silence ":"")+(DUR>=4?"ronde":DUR>=2?"blanche":DUR>=1?"noire":DUR>=0.5?"croche":"double")+(DOTTED?" pointée":"")+(TRIPLET?" triolet":"")+"  ·  "+ARTN[ART].toLowerCase()+" "+DYN+"  ·  mesure "+(Math.floor(q.t/4)+1);
+    gh.textContent=noteName(q.p)+"  ·  "+(REST?"silence ":"")+(DUR>=4?"ronde":DUR>=2?"blanche":DUR>=1?"noire":DUR>=0.5?"croche":"double")+(DOTTED?" pointée":"")+(TRIPLET?" triolet":"")+"  ·  "+ARTNAME.toLowerCase()+" "+DYN+"  ·  mesure "+(Math.floor(q.t/4)+1);
   });
   page.addEventListener("mouseleave",function(){ gh.style.display="none"; });
   page.addEventListener("contextmenu",function(e){ e.preventDefault(); var q=pos(e); if(q)delAt(q); });
   var scadd=view.querySelector("#scadd");
-  if(scadd)scadd.onclick=function(){ NBARS+=1; if(window.DIVPR&&window.DIVPR.setBars)window.DIVPR.setBars(NBARS); draw(); };
+  if(scadd)scadd.onclick=function(){ NBARS+=1; if(window.DIVPR&&window.DIVPR.setBars)window.DIVPR.setBars(NBARS); draw(); setTimeout(function(){ sheet.scrollTop=sheet.scrollHeight; },30); };
   var bar2=view.querySelector("#scbar2");
   function chipC(k,v,g,l,ttl,on){ return '<button class="scchip'+(on?" on":"")+'" data-k="'+k+'" data-v="'+v+'" title="'+ttl+'"><b>'+g+'</b><i>'+l+'</i></button>'; }
   function grp(t,inner){ return '<div class="scgrp"><span class="scgl">'+t+'</span><div class="scgr">'+inner+'</div></div>'; }
@@ -551,7 +555,7 @@ function init(){
       chipC("art","1","\u2014","Tenuto","Tenuto")+
       chipC("art","2",">","Accent","Accent")+
       chipC("art","3","\u2312","Legato","Legato")+
-      chipC("art","4","\u00D8","Aucune","Aucune articulation"));
+      chipC("art","4","\u00D8","Aucune","Aucune articulation")+chipC("artmore","1","+","Plus","Toutes les articulations"));
     r2+=grp("Dynamiques",
       ["pp","p","mp","mf","f","ff"].map(function(x){ return chipC("dyn",x,x,"","Nuance "+x,x==="mf"); }).join("")+
       chipC("dyn","Cresc.","<","Cresc.","Crescendo")+
@@ -560,9 +564,49 @@ function init(){
     r2+='<span class="schint" id="schint"></span>';
     bar2.innerHTML='<div class="scbrow">'+r1+'</div><div class="scbrow">'+r2+'</div>';
   }
+  var artmod=null;
+  function openArt(){
+    if(!artmod){
+      artmod=document.createElement("div");
+      artmod.className="artmod";
+      artmod.innerHTML='<div class="artbox"><div class="arthd"><span>Toutes les articulations</span><button class="scchip" id="artx" style="min-width:22px"><b>\u00D7</b></button></div><input id="artq" placeholder="Rechercher une articulation…" autocomplete="off"><div class="artlist" id="artl"></div></div>';
+      view.appendChild(artmod);
+      artmod.addEventListener("click",function(e){ if(e.target===artmod) closeArt(); });
+      artmod.querySelector("#artx").onclick=closeArt;
+      artmod.querySelector("#artq").oninput=fillArt;
+    }
+    artmod.style.display="flex";
+    var q=artmod.querySelector("#artq"); q.value=""; fillArt(); setTimeout(function(){q.focus();},30);
+  }
+  function closeArt(){ if(artmod)artmod.style.display="none"; }
+  function fillArt(){
+    var q=(artmod.querySelector("#artq").value||"").toLowerCase();
+    var L=ARTCAT.filter(function(x){ return x.toLowerCase().indexOf(q)>=0; });
+    artmod.querySelector("#artl").innerHTML=L.map(function(x){
+      return '<button class="artit'+(x===ARTNAME?" on":"")+'" data-n="'+x+'">'+x+'</button>';
+    }).join("")||'<div class="artempty">Aucune articulation ne correspond.</div>';
+    artmod.querySelectorAll(".artit").forEach(function(b){
+      b.onclick=function(){
+        ARTNAME=b.getAttribute("data-n");
+        var ix=ARTN.indexOf(ARTNAME); ART=(ix>=0?ix:0);
+        closeArt(); hint(); syncChips();
+      };
+    });
+  }
   function effDur(){ var d=DUR*(DOTTED?1.5:1)*(TRIPLET?2/3:1); return Math.max(0.125,Math.round(d*100)/100); }
+  function syncChips(){ if(!bar2)return; bar2.querySelectorAll(".scchip").forEach(function(x){
+    var kk=x.getAttribute("data-k"), vv=x.getAttribute("data-v"), on=false;
+    if(kk==="dur") on=(!REST&&parseFloat(vv)===DUR);
+    else if(kk==="rest") on=(REST&&parseFloat(vv)===DUR);
+    else if(kk==="dot") on=DOTTED;
+    else if(kk==="trip") on=TRIPLET;
+    else if(kk==="art") on=(parseInt(vv,10)===ART&&ARTN[ART]===ARTNAME);
+    else if(kk==="dyn") on=(vv===DYN);
+    else if(kk==="erase") on=ERASE;
+    x.classList.toggle("on",on);
+  }); }
   function hint(){ var el=view.querySelector("#schint"); if(!el)return;
-    el.innerHTML="Cliquez sur une portée pour ajouter : <b>"+(REST?"silence":(DUR>=4?"ronde":DUR>=2?"blanche":DUR>=1?"noire":DUR>=0.5?"croche":"double"))+(DOTTED?" pointée":"")+(TRIPLET?" triolet":"")+" · "+ARTN[ART].toLowerCase()+" "+DYN+"</b> · clic droit sur une note = supprimer"; }
+    el.innerHTML="Cliquez sur une portée pour ajouter : <b>"+(REST?"silence":(DUR>=4?"ronde":DUR>=2?"blanche":DUR>=1?"noire":DUR>=0.5?"croche":"double"))+(DOTTED?" pointée":"")+(TRIPLET?" triolet":"")+" · "+ARTNAME.toLowerCase()+" "+DYN+"</b> · clic droit sur une note = supprimer"; }
   if(bar2)bar2.querySelectorAll(".scchip").forEach(function(b){
     b.onclick=function(){
       var k=b.getAttribute("data-k"), v=b.getAttribute("data-v");
@@ -570,7 +614,8 @@ function init(){
       else if(k==="rest"){ DUR=parseFloat(v); REST=true; ERASE=false; }
       else if(k==="dot"){ DOTTED=!DOTTED; }
       else if(k==="trip"){ TRIPLET=!TRIPLET; }
-      else if(k==="art"){ ART=parseInt(v,10); }
+      else if(k==="art"){ ART=parseInt(v,10); ARTNAME=ARTN[ART]; }
+      else if(k==="artmore"){ openArt(); return; }
       else if(k==="dyn"){ DYN=v; }
       else if(k==="erase"){ ERASE=!ERASE; }
       bar2.querySelectorAll(".scchip").forEach(function(x){
@@ -612,7 +657,7 @@ function init(){
     if(ERASE){ delAt(q); e.preventDefault(); return; }
     var tr=liveTrack(), dd=effDur();
     if(REST){ (RESTS[tr]=RESTS[tr]||[]).push({b:Math.floor(q.t/4),t:q.t%4,d:dd}); }
-    else { var nn=window.DIVPR.add(q.p,q.t,dd); nn.a=ART; nn.dyn=DYN; window.DIVPR.paint(); }
+    else { var nn=window.DIVPR.add(q.p,q.t,dd); nn.a=ART; nn.artName=ARTNAME; nn.dyn=DYN; window.DIVPR.paint(); }
     e.preventDefault(); draw(); return;
     var svg=page.querySelector("svg"); if(!svg)return;
     var r=svg.getBoundingClientRect(), vb=svg.viewBox.baseVal;
@@ -1603,6 +1648,16 @@ $("#right").textContent = "Divisi 1.0 · maquette interactive";
 .scchip:hover{background:rgba(255,255,255,.16)}
 .scchip.on{background:#fff;color:#12233F}
 .scchip.on i{color:#2A3E5C}
+.artmod{position:absolute;inset:0;background:rgba(10,20,38,.55);display:flex;align-items:center;justify-content:center;z-index:40}
+.artbox{background:#fff;border-radius:12px;width:min(560px,92%);max-height:78%;display:flex;flex-direction:column;padding:12px;box-shadow:0 18px 48px rgba(0,0,0,.35)}
+.arthd{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:13px;color:#12233F;margin-bottom:8px}
+.arthd .scchip{background:#E7EDF4;color:#12233F}
+#artq{font:inherit;font-size:12px;padding:8px 10px;border:1px solid #C9D4E2;border-radius:8px;outline:none;margin-bottom:8px}
+.artlist{overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.artit{font:inherit;font-size:11.5px;text-align:left;padding:6px 8px;border-radius:7px;border:1px solid transparent;background:#F2F6FA;color:#22334C;cursor:pointer}
+.artit:hover{background:#E2EAF3}
+.artit.on{background:#12233F;color:#fff}
+.artempty{grid-column:1/-1;color:#6A7A8C;font-size:11px;padding:8px}
 .schint{color:#DCE7F5;font-size:9.5px;margin-left:auto;align-self:center;padding-right:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </body>
