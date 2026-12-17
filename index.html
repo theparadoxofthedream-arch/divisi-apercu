@@ -638,6 +638,20 @@ $("#right").textContent = "Divisi 1.0 · maquette interactive";
 </script>
 
 <style>
+/* ---- grille horizontale de l'éditeur clavier ---- */
+.roll{background-color:#fff;background-image:
+ repeating-linear-gradient(to bottom, rgba(12,20,32,.16) 0 1px, rgba(0,0,0,0) 1px 31px),
+ repeating-linear-gradient(to bottom,
+  #FFFFFF 0 31px, #E7EDF3 31px 62px,
+  #FFFFFF 62px 93px, #E7EDF3 93px 124px,
+  #FFFFFF 124px 155px, #FFFFFF 155px 186px,
+  #E7EDF3 186px 217px, #FFFFFF 217px 248px,
+  #E7EDF3 248px 279px, #FFFFFF 279px 310px,
+  #E7EDF3 310px 341px, #FFFFFF 341px 372px)!important;
+ background-repeat:repeat!important}
+.roll .note{background:#E4F2DC!important;border-color:#4E7A44!important;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.roll .note.sel{background:#CDE7C0!important;box-shadow:0 0 0 2px rgba(78,122,68,.55)}
+
 /* ---- arrangeur façon playlist FL Studio ---- */
 .arr{background:#141414!important}
 .ruler{background:#1e1e1e!important}
