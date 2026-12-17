@@ -415,7 +415,7 @@ TRACKS.forEach(([kind,name,n],idx)=>{
 });
 
 /* ---------- réglette et grille ---------- */
-$("#ruler").innerHTML = Array.from({length:32},(_,i)=>`<b>${i+1}</b>`).join("");
+$("#ruler").innerHTML = Array.from({length:512},(_,i)=>`<b>${i+1}</b>`).join("");
 $("#rows").innerHTML = Array.from({length:22},()=>`<div class="rowline"></div>`).join("");
 
 /* ---------- clips ---------- */
@@ -505,7 +505,7 @@ function togglePlay(){
   playing = !playing;
   $("#play").innerHTML = playing ? "&#10073;&#10073;" : "&#9654;";
   $("#play").classList.toggle("on", playing);
-  if(playing){ timer = setInterval(()=>{ pos++; if(pos>512) pos=0; paint(); }, 90); }
+  if(playing){ timer = setInterval(()=>{ pos++; if(pos>8192) pos=0; paint(); }, 90); }
   else clearInterval(timer);
 }
 function stop(){ playing=false; clearInterval(timer); $("#play").innerHTML="&#9654;"; $("#play").classList.remove("on"); }
@@ -792,7 +792,7 @@ $("#right").textContent = "Divisi 1.0 · maquette interactive";
     while(grid.firstChild) canvas.appendChild(grid.firstChild);
     grid.appendChild(canvas);
   }
-  var Z=41.5, sl=0, BARS=32;
+  var Z=41.5, sl=0, BARS=512;
   function width(){ return BARS*Z; }
   function maxSl(){ return Math.max(0, width()-grid.clientWidth); }
   function clamp(){ sl=Math.max(0, Math.min(sl, maxSl())); }
