@@ -157,7 +157,13 @@ h3.sec{font-size:9px;letter-spacing:.12em;color:var(--mut);margin:10px 12px 0}
 .bkdrop.over{border-color:var(--gdk);background:#E9F6E4}
 .bkdrop b{display:block;color:var(--ink);font-size:11px;margin-bottom:2px}
 .bkin{width:100%;height:26px;border:1px solid var(--edg);border-radius:7px;padding:0 8px;font:inherit;font-size:11px;background:#fff;color:var(--ink);outline:none}
-.bktab{width:100%;border-collapse:collapse;font-size:10.5px}
+.bktab{width:100%;border-collapse:collapse;font-size:10.5px;table-layout:fixed}
+.bktab th:nth-child(1){width:auto}
+.bktab th:nth-child(2){width:30px}
+.bktab th:nth-child(3){width:50px}
+.bktab th:nth-child(4){width:74px}
+.bktab th:nth-child(5){width:58px}
+.bktab td.nmc{overflow:hidden;text-overflow:ellipsis}
 .bktab th{text-align:left;font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:4px 6px;border-bottom:1px solid var(--line);font-weight:600}
 .bktab td{padding:5px 6px;border-bottom:1px solid #D8DFE5;white-space:nowrap}
 .bkrow{cursor:pointer}
@@ -620,11 +626,11 @@ function renderBanks(){
   });
   document.getElementById("bkhead").textContent = b.eng+" · "+b.ins.length;
   document.getElementById("bktabwrap").innerHTML =
-    '<table class="bktab"><thead><tr><th>Instrument</th><th>Art.</th><th>Taille</th><th>Micros</th><th>État</th><th></th></tr></thead><tbody>'+
+    '<table class="bktab"><thead><tr><th>Instrument</th><th>Art.</th><th>Taille</th><th>État</th><th></th></tr></thead><tbody>'+
     list.map(function(o){
       var x=o.x, i=o.i;
       return '<tr class="bkrow'+(BKD.ins===i?' on':'')+'" data-i="'+i+'">'+
-        '<td class="nmc">'+x[0]+'</td><td>'+x[1]+'</td><td>'+x[2]+'</td><td>'+x[3]+'</td>'+
+        '<td class="nmc">'+x[0]+'</td><td>'+x[1]+'</td><td>'+x[2]+'</td>'+
         '<td>'+(x[4]?'<span class="badge ok">chargé</span>':'<span class="badge">sur disque</span>')+'</td>'+
         '<td><button class="bkbtn" data-load="'+i+'">Charger</button></td></tr>';
     }).join("")+'</tbody></table>';
