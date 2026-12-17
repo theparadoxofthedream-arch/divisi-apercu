@@ -191,6 +191,8 @@ h3.sec{font-size:9px;letter-spacing:.12em;color:var(--mut);margin:10px 12px 0}
 .flbar b{color:#e8eaec;font-weight:600;font-size:11px}
 .flbar .sp{flex:1}
 .flbar select{background:#0d0d0d;color:#d8dbde;border:1px solid #333;border-radius:4px;font:inherit;font-size:10px;padding:1px 2px}
+.fltg{font-size:9.5px;padding:2px 8px;border-radius:9px;background:#232323;color:#9aa1a8;border:1px solid #303030;cursor:pointer;font-family:inherit}
+.fltg.on{background:#2f4a33;color:#c9e8cb;border-color:#3f6b46}
 .flart{display:flex;gap:3px;align-items:center;overflow:hidden}
 .flart button{font-size:9px;padding:2px 6px;border-radius:9px;background:#232323;color:#9aa1a8;border:1px solid #303030;cursor:pointer;font-family:inherit}
 .flart button.on{background:#6FBF73;color:#0f210f;border-color:#2f6b34;font-weight:600}
@@ -203,7 +205,8 @@ h3.sec{font-size:9px;letter-spacing:.12em;color:var(--mut);margin:10px 12px 0}
 .flgrid{position:relative}
 .flgrid .h{position:absolute;left:0;right:0;border-bottom:1px solid #232323;pointer-events:none}
 .flgrid .h.blk{background:#1e1e1e}
-.flgrid .h.c{background:#242424;border-bottom:1px solid #343434}
+.flgrid .h.c{background:#282828;border-bottom:1px solid #3a3a3a}
+.flgrid .h.out{background:#151515;border-bottom-color:#1d1d1d}
 .flgrid .vb{position:absolute;top:0;bottom:0;width:1px;background:#242424;pointer-events:none}
 .flgrid .vbar{position:absolute;top:0;bottom:0;width:1px;background:#3c3c3c;pointer-events:none}
 .fln{position:absolute;height:13px;box-sizing:border-box;border-radius:3px;border:1px solid #3a7a40;box-shadow:inset 0 1px 0 rgba(255,255,255,.32);cursor:grab}
@@ -370,7 +373,7 @@ if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded
             <b>Violons 1</b><span>· piano roll</span><span class="sp"></span>
             <span>Aimant</span><select id="flsnap"><option value="1">1/4</option><option value="0.5">1/8</option><option value="0.25">1/16</option><option value="0">aucun</option></select>
             <span>Échelle</span><span style="color:#d8dbde">Ré mineur</span>
-            <span class="flart" id="flart"></span>
+            <button class="fltg on" id="flgh">Fantômes</button><span class="flart" id="flart"></span>
           </div>
           <div class="flbody">
             <div class="flkeys" id="flkeys"></div>
@@ -811,7 +814,8 @@ $$(".tool").forEach(b=>{
   var gh="";
   for(var r2=0;r2<ROWS;r2++){
     var p2=TOP-r2, blk2=BLACK.indexOf(p2%12)>=0;
-    gh+='<div class="'+(p2%12===0?"h c":("h"+(blk2?" blk":"")))+'" style="top:'+(r2*RH)+'px;height:'+RH+'px"></div>';
+    var inS=[0,2,4,5,7,9,10].indexOf(p2%12)>=0;
+    gh+='<div class="'+(p2%12===0?"h c":(inS?("h"+(blk2?" blk":"")):"h out"))+'" style="top:'+(r2*RH)+'px;height:'+RH+'px"></div>';
   }
   for(var b2=0;b2<=BARS*4;b2++){
     gh+='<div class="'+(b2%4===0?"vbar":"vb")+'" style="left:'+(b2*BW)+'px"></div>';
@@ -896,6 +900,8 @@ $$(".tool").forEach(b=>{
   });
 
   if(sEl) sEl.onchange=function(){ snap=parseFloat(sEl.value)||0; };
+  var gt=document.getElementById("flgh");
+  if(gt) gt.onclick=function(){ var on=gt.classList.toggle("on"); ghEl.style.display=on?"block":"none"; };
   scEl.addEventListener("scroll",function(){ kEl.scrollTop=scEl.scrollTop; });
 
   function move(){
