@@ -443,6 +443,8 @@ function init(){
     foot.textContent=(mode==="all"?"Tutti · "+list.length+" portées":(mode==="sections"?(sec<0?"Sections condensées":FAM[sec].n+" · "+list.length+" portées"):"Partie séparée"))+(liveTrack()?("  ·  pattern : "+liveTrack()):"  ·  lecture seule");
     move();
   }
+  window.DIVSC={ snap:function(){ return {r:JSON.stringify(RESTS),n:NBARS}; },
+    restore:function(o){ if(!o)return; RESTS=JSON.parse(o.r); NBARS=o.n; draw(); } };
   view.querySelectorAll(".scbtn").forEach(function(b){
     b.onclick=function(){
       mode=b.getAttribute("data-m"); sec=-1; isel=0;
@@ -492,6 +494,7 @@ function init(){
     document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up);
   });
   document.addEventListener("keydown",function(e){
+    if(window.DIVUNDO)return;
     if(!view.classList.contains("on"))return;
     if(e.key==="+"||e.key==="="){ e.preventDefault(); setZoom(ZK*1.15); }
     else if(e.key==="-"){ e.preventDefault(); setZoom(ZK/1.15); }
@@ -547,8 +550,8 @@ function init(){
   function redo(){ if(HI<HIST.length-1){ HI++; applyHist(HIST[HI]); } }
   if(window.DIVPR){ HIST=[snap()]; HI=0; }
   var bu=view.querySelector("#scundo"), br=view.querySelector("#scredo");
-  if(bu)bu.onclick=undo;
-  if(br)br.onclick=redo;
+  if(bu)bu.onclick=function(){ if(window.DIVUNDO)window.DIVUNDO.undo(); else undo(); };
+  if(br)br.onclick=function(){ if(window.DIVUNDO)window.DIVUNDO.redo(); else redo(); };
   document.addEventListener("keydown",function(e){
     if(!view.classList.contains("on"))return;
     var z=(e.ctrlKey||e.metaKey)&&(e.key==="z"||e.key==="Z");
@@ -1687,5 +1690,47 @@ $("#right").textContent = "Divisi 1.0 · maquette interactive";
 .schint{color:#DCE7F5;font-size:9.5px;margin-left:auto;align-self:center;padding-right:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 <!-- build 36b -->
+<script>
+(function(){
+  function snap(){
+    var o={};
+    var cl=document.getElementById("clips");
+    o.cl = cl ? Array.prototype.map.call(cl.children,function(d){ return [d.className, d.getAttribute("style")||""]; }) : null;
+    o.nt = window.DIVPR ? JSON.stringify(window.DIVPR.list()) : null;
+    o.sc = window.DIVSC ? window.DIVSC.snap() : null;
+    o.tr = Array.prototype.map.call(document.querySelectorAll("#tracklist .tr"),function(r){ return r.className; });
+    o.fd = Array.prototype.map.call(document.querySelectorAll("input[type=range]"),function(i){ return i.value; });
+    return o;
+  }
+  function same(a,b){ return JSON.stringify(a)===JSON.stringify(b); }
+  function apply(s){
+    if(!s)return;
+    var cl=document.getElementById("clips");
+    if(cl&&s.cl){ Array.prototype.forEach.call(cl.children,function(d,i){ if(s.cl[i]){ d.className=s.cl[i][0]; d.setAttribute("style",s.cl[i][1]); } }); }
+    if(window.DIVPR&&s.nt){ var L=window.DIVPR.list(); L.length=0; JSON.parse(s.nt).forEach(function(x){ L.push(x); }); window.DIVPR.paint(); }
+    if(window.DIVSC&&s.sc) window.DIVSC.restore(s.sc);
+    var trs=document.querySelectorAll("#tracklist .tr");
+    s.tr.forEach(function(c,i){ if(trs[i]) trs[i].className=c; });
+    var fds=document.querySelectorAll("input[type=range]");
+    s.fd.forEach(function(v,i){ if(fds[i]) fds[i].value=v; });
+  }
+  var cur=null,U=[],R=[];
+  function init(){ cur=snap(); }
+  function commit(){ var n=snap(); if(!same(n,cur)){ U.push(cur); cur=n; R.length=0; if(U.length>80)U.shift(); } }
+  function undo(){ if(!U.length)return; R.push(cur); cur=U.pop(); apply(cur); }
+  function redo(){ if(!R.length)return; U.push(cur); cur=R.pop(); apply(cur); }
+  document.addEventListener("pointerup",function(){ setTimeout(commit,60); },true);
+  document.addEventListener("click",function(){ setTimeout(commit,80); },true);
+  document.addEventListener("keydown",function(e){
+    if(!(e.ctrlKey||e.metaKey))return;
+    var k=(e.key||"").toLowerCase();
+    if(k==="z"&&!e.shiftKey){ e.preventDefault(); undo(); }
+    else if((k==="z"&&e.shiftKey)||k==="y"){ e.preventDefault(); redo(); }
+  },true);
+  window.DIVUNDO={undo:undo,redo:redo,commit:commit};
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){ setTimeout(init,400); });
+  else setTimeout(init,400);
+})();
+</script>
 </body>
 </html>
