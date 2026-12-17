@@ -419,7 +419,7 @@ function init(){
     '<button class="scbtn" data-m="instruments">Instruments</button>'+
     '<select id="scsel" class="scsel"></select><span style="flex:1"></span><button class="scbtn" id="scadd" title="Ajouter une mesure">＋ Mesure</button><span class="scl">|</span><button class="scbtn" id="scundo" title="Annuler (Ctrl+Z)">↶</button><button class="scbtn" id="scredo" title="Rétablir (Ctrl+Maj+Z)">↷</button><span class="scl">|</span><button class="scbtn" id="sczo" title="Dézoomer">−</button><button class="scbtn" id="sczi" title="Zoomer">+</button><span class="sczk" id="sczk">100 %</span>'+
     '<span class="scl" id="scfoot">Lecture seule</span></div>'+
-    '<div class="scbar2" id="scbar2"></div>'+'<div class="scsheet"><div class="scpage" id="scpage"></div></div></div>';
+    '<div class="scbar2" id="scbar2"></div>'+'<div class="scbody"><div class="scnames" id="scnames"></div><div class="scsheet"><div class="scpage" id="scpage"></div></div></div></div>';
   refs.parentNode.appendChild(view);
   document.addEventListener("keydown",function(e){ if(e.key==="6")tab.click(); });
   var page=view.querySelector("#scpage"), sel=view.querySelector("#scsel"), foot=view.querySelector("#scfoot");
@@ -443,6 +443,7 @@ function init(){
     if(typeof gh!=="undefined"&&gh&&gh.parentNode!==page)page.appendChild(gh);
     foot.textContent=(mode==="all"?"Tutti · "+list.length+" portées":(mode==="sections"?(sec<0?"Sections condensées":FAM[sec].n+" · "+list.length+" portées"):"Partie séparée"))+(liveTrack()?("  ·  pattern : "+liveTrack()):"  ·  lecture seule");
     move();
+    buildNames();
   }
   window.DIVSC={ snap:function(){ return {r:JSON.stringify(RESTS),n:NBARS}; },
     restore:function(o){ if(!o)return; RESTS=JSON.parse(o.r); NBARS=o.n; draw(); } };
@@ -473,7 +474,31 @@ function init(){
   }
   if(posEl&&window.MutationObserver)new MutationObserver(move).observe(posEl,{childList:true,characterData:true,subtree:true});
   var sheet=view.querySelector(".scsheet"), zkEl=view.querySelector("#sczk"), ZK=1;
-  function applyZoom(){ page.style.setProperty("--zk",ZK); if(zkEl)zkEl.textContent=Math.round(ZK*100)+" %"; }
+  var namesEl=view.querySelector("#scnames");
+  function syncNames(){
+    if(!namesEl)return;
+    var svg=page.querySelector("svg"); if(!svg)return;
+    var sr=svg.getBoundingClientRect(), cr=namesEl.getBoundingClientRect();
+    if(!sr.height||!cr.height)return;
+    var H=svg.viewBox.baseVal.height||1, k=sr.height/H;
+    var kids=namesEl.children;
+    for(var i=0;i<kids.length;i++){
+      var S=LAYOUT[i]; if(!S){ kids[i].style.display="none"; continue; }
+      var y=sr.top-cr.top+(S.top+S.bot)/2*k;
+      kids[i].style.top=y+"px";
+      kids[i].style.display=(y>2&&y<cr.height-2)?"":"none";
+    }
+  }
+  function buildNames(){
+    if(!namesEl)return;
+    var h2="";
+    for(var i=0;i<LAYOUT.length;i++){ h2+='<div class="nm">'+String(LAYOUT[i].name).replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</div>'; }
+    namesEl.innerHTML=h2;
+    syncNames();
+  }
+  sheet.addEventListener("scroll",function(){ syncNames(); },{passive:true});
+  window.addEventListener("resize",function(){ syncNames(); });
+  function applyZoom(){ page.style.setProperty("--zk",ZK); if(zkEl)zkEl.textContent=Math.round(ZK*100)+" %"; syncNames(); setTimeout(syncNames,90); }
   function setZoom(nz){ ZK=Math.max(0.5,Math.min(5,Math.round(nz*100)/100)); applyZoom(); }
   sheet.addEventListener("wheel",function(e){
     if(!(e.ctrlKey||e.metaKey))return;
@@ -1698,6 +1723,12 @@ $("#right").textContent = "Divisi 1.0 · maquette interactive";
 .scwrap{padding:0 !important;gap:6px !important}
 .sczk{font-size:10px;color:var(--mut);min-width:44px;text-align:center}
 .scpage{position:relative}
+.scwrap{display:flex;flex-direction:column;min-height:0}
+.scbody{display:flex;flex:1 1 auto;min-height:0;position:relative}
+.scnames{width:118px;flex:0 0 118px;position:relative;overflow:hidden;background:linear-gradient(90deg,#EAF0F6,#F8FAFC);border-right:1px solid #C7D0DA;border-radius:10px 0 0 10px}
+.scnames .nm{position:absolute;left:0;right:0;font:600 9.5px/1.15 Inter,system-ui,-apple-system,sans-serif;color:#12233C;text-align:right;padding:0 7px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transform:translateY(-50%);letter-spacing:.01em}
+.scbody .scsheet{border-radius:0 10px 10px 0 !important;border-left:0 !important}
+@media(max-width:760px){.scnames{width:86px;flex:0 0 86px}.scnames .nm{font-size:8.3px;padding-right:5px}}
 .scghost{position:absolute;z-index:9;background:#0C1420;color:#fff;font:600 10.5px/1.2 system-ui,sans-serif;padding:4px 7px;border-radius:6px;pointer-events:none;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.28)}
 .scbar2{display:flex;flex-direction:column;gap:6px;background:#0E2A5A;border-radius:10px;padding:6px;flex:0 0 auto}
 .scbrow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
