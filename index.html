@@ -330,7 +330,7 @@ function svgOf(list){
   LAYOUT=[];
   ES=list.length<=2?13:(list.length<=4?11:(list.length<=6?9.5:(list.length<=9?8:7)));
   var k=ES/7, FSN=10.5*k, FSC=16*k, HD=3.2*k, HV=2.3*k, ST=20*k;
-  var PER=Math.min(NBARS,16), SYS=Math.ceil(NBARS/PER);
+  var PER=Math.max(NBARS,8), SYS=1;
   PERC=PER;
   var W=MX+PER*BW+24, gap=4*ES+24, sysH=list.length*gap+20, H=SYS*sysH+48;
   var o=[];
