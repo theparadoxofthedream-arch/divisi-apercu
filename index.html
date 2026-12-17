@@ -269,6 +269,7 @@ var FAM=[
  {n:"Percussions",ins:[["Timbales",45],["Grosse caisse",36],["Cymbales",60],["Glockenspiel",84]]}
 ];
 var BASSRE=/Contrebasses|Bassons|Trombones|Tuba|Timbales|Grosse caisse/;
+var ABBR={"Violons 1":"Vl. 1","Violons 2":"Vl. 2","Altos":"Alt.","Violoncelles":"Vc.","Contrebasses":"Cb.","Harpe":"Hp.","Flûtes":"Fl.","Hautbois":"Htb.","Clarinettes":"Cl.","Bassons":"Bsn.","Cors":"Cor","Trompettes":"Trp.","Trombones":"Trb.","Tuba":"Tb.","Timbales":"Timb.","Grosse caisse":"G. c.","Cymbales":"Cym.","Glockenspiel":"Glock."};
 var mode="all", sec=-1, isel=0, CACHE={};
 var SYM="font-family:'Noto Music','Segoe UI Symbol','Apple Symbols',serif";
 function lcg(seed){var s=seed>>>0;return function(){s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
@@ -325,10 +326,12 @@ function svgOf(list){
     list.forEach(function(st,i){
       var top=y0+i*gap, bot=top+4*ES;
       for(var l=0;l<5;l++)o.push('<line x1="'+MX+'" y1="'+(top+l*ES)+'" x2="'+(MX+BARS*BW)+'" y2="'+(top+l*ES)+'" stroke="#4A5966" stroke-width=".65"/>');
-      o.push('<text x="'+(MX-58)+'" y="'+(bot-ES+2)+'" font-size="'+FSN+'" text-anchor="end" fill="#21303F">'+st.name+'</text>');
-      o.push('<text x="'+(MX-30)+'" y="'+(top+2*ES+6)+'" font-size="'+FSC+'" text-anchor="middle" fill="#0C1420" style="'+SYM+'">'+String.fromCodePoint(st.bass?BASS:TREB)+'</text>');
+      o.push('<text x="'+(MX-78)+'" y="'+(bot-ES+2)+'" font-size="'+FSN+'" text-anchor="end" fill="#21303F">'+(s===0?st.name:(ABBR[st.name]||st.name))+'</text>');
+      o.push('<text x="'+(MX-46)+'" y="'+(top+2*ES+6)+'" font-size="'+FSC+'" text-anchor="middle" fill="#0C1420" style="'+SYM+'">'+String.fromCodePoint(st.bass?BASS:TREB)+'</text>');
       for(var bb=0;bb<=BARS;bb++){var x=MX+bb*BW;o.push('<line x1="'+x+'" y1="'+top+'" x2="'+x+'" y2="'+bot+'" stroke="#4A5966" stroke-width="'+(bb===0?1.5:(bb===BARS?1.1:.75))+'"/>');}
-      if(s===0){o.push('<text x="'+(MX+42)+'" y="'+(top+ES)+'" font-size="8.6" text-anchor="middle" fill="#0C1420" font-weight="600">4</text>');o.push('<text x="'+(MX+42)+'" y="'+(top+3*ES)+'" font-size="8.6" text-anchor="middle" fill="#0C1420" font-weight="600">4</text>');}
+      var tsx=MX-16, tsf=ES*1.35;
+      o.push('<text x="'+tsx+'" y="'+(top+ES+tsf*0.35)+'" font-size="'+tsf+'" text-anchor="middle" fill="#0C1420" font-weight="700">4</text>');
+      o.push('<text x="'+tsx+'" y="'+(top+3*ES+tsf*0.35)+'" font-size="'+tsf+'" text-anchor="middle" fill="#0C1420" font-weight="700">4</text>');
       var ref=st.bass?dg(43):dg(64);
       st.notes.forEach(function(n){
         if(n.b<s*BARS||n.b>=(s+1)*BARS)return;
@@ -346,7 +349,7 @@ function svgOf(list){
     list.forEach(function(st,i){(groups[st.fam]=groups[st.fam]||[]).push(i);});
     Object.keys(groups).forEach(function(f){
       var g=groups[f]; if(g.length<2)return;
-      var t=y0+g[0]*gap, b=y0+g[g.length-1]*gap+4*ES, x=MX-52;
+      var t=y0+g[0]*gap, b=y0+g[g.length-1]*gap+4*ES, x=MX-70;
       o.push('<path d="M'+x+' '+t+' q7 '+((b-t)/2)+' 0 '+(b-t)+'" fill="none" stroke="#4A5966" stroke-width="1"/>');
     });
     o.push('<line class="sph" data-s="'+s+'" x1="'+MX+'" y1="'+(y0-4)+'" x2="'+MX+'" y2="'+(y0+list.length*gap)+'" stroke="#4E7A44" stroke-width="1.6" opacity=".85" style="display:none"/>');
