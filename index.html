@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Divisi — maquette interactive</title>
+<style>
+:root{
+  --navy:#001942; --panel:#C8D1D9; --ink:#0C1420; --mut:#5D6B79;
+  --grn:#BEEBAB; --gdk:#4E7A44; --hd:#DAE1E7; --soft:#F2F4F6;
+  --edg:#C3CCD5; --alt:#D3DBE2; --line:#AEB9C4; --bar:#8E9CAD; --blue:#3B3EAF; --tile:#415A90;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:var(--navy); color:var(--ink);
+  font:13px/1.35 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased; overflow:hidden;
+}
+.app{display:flex;flex-direction:column;height:100vh;padding:10px 12px 8px;gap:8px}
+.bars{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{background:var(--panel);border-radius:17px;display:flex;align-items:center;gap:6px;padding:0 10px;height:34px}
+.pill.slim{height:30px;border-radius:15px}
+.brand{font-weight:700;letter-spacing:.14em;font-size:12px;padding-right:4px}
+.menu{display:flex;gap:10px;font-size:11px;color:#21303F;flex-wrap:wrap}
+.menu span{cursor:pointer;padding:2px 1px}
+.menu span:hover{color:#000;text-decoration:underline}
+.tabs{display:flex;gap:4px;margin-left:6px}
+.tab{font-size:11px;padding:4px 10px;border-radius:11px;cursor:pointer;color:#3A4956;background:transparent;border:1px solid transparent}
+.tab:hover{background:#DCE3E9}
+.tab.on{background:#fff;border-color:var(--edg);font-weight:600}
+.tp{display:flex;align-items:center;gap:5px}
+.tbtn{width:26px;height:26px;border-radius:50%;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:var(--blue);padding:0}
+.tbtn svg{width:26px;height:26px;display:block}
+.tbtn:hover{background:rgba(59,62,175,.14)}
+.tbtn.on{background:var(--blue);color:#fff}
+.readout{font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;letter-spacing:.02em}
+.sep{width:1px;height:16px;background:var(--bar);margin:0 3px}
+.unit{font-size:9px;color:var(--mut);margin-left:-2px}
+.bpm{background:var(--blue);color:#fff;border-radius:15px;height:26px;display:flex;align-items:center;padding:0 12px;font-weight:700;font-size:12px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.tools{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
+.tool{width:30px;height:30px;padding:0;border:0;background:none;cursor:pointer;border-radius:7px;display:grid;place-items:center;position:relative}
+.tool svg{width:26px;height:26px;display:block}
+.tool:hover{background:#DCE3E9}
+.tool.on{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--blue)}
+.main{flex:1;display:grid;grid-template-columns:270px minmax(0,1fr) 250px;gap:8px;min-height:0}
+.panel{background:var(--panel);border-radius:10px;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.panel.flat{display:block;overflow:auto}
+.ph{height:30px;background:var(--hd);display:flex;align-items:center;gap:8px;padding:0 10px;font-size:11px;font-weight:600;border-radius:10px 10px 0 0;flex:0 0 auto}
+.pb{flex:1;overflow:auto;padding:6px}
+.tracks .pupitre{display:flex;justify-content:space-between;align-items:center;background:var(--hd);border-radius:8px;height:28px;padding:0 8px;margin:4px 2px 2px;font-size:11.5px;font-weight:700;cursor:pointer}
+.tracks .pupitre em{font-style:normal;font-weight:400;font-size:9.5px;color:var(--mut)}
+.tr{display:flex;align-items:center;gap:6px;height:27px;margin:0 2px 2px;padding:0 6px;border-radius:9px;background:var(--soft);border:1px solid var(--edg);cursor:pointer}
+.tr .dot{width:8px;height:8px;border-radius:50%;background:var(--grn);border:1px solid var(--gdk);flex:0 0 auto}
+.tr .nm{flex:1;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr.sel{background:#fff;border:2px solid var(--grn);padding:0 5px}
+.ms{width:22px;height:18px;border-radius:5px;border:1px solid var(--edg);background:#fff;font-size:9.5px;color:#33424F;display:grid;place-items:center;cursor:pointer}
+.ms.on.mute{background:#B4553F;border-color:#B4553F;color:#fff}
+.ms.on.solo{background:var(--gdk);border-color:var(--gdk);color:#fff}
+.gain{font-size:9.5px;color:#33424F;border:1px solid var(--edg);background:#fff;border-radius:5px;padding:1px 4px}
+.arr{position:relative;overflow:hidden;flex:1;min-height:0;background:var(--panel);border-radius:10px}
+.ruler{height:24px;background:var(--hd);display:flex;position:relative;border-radius:10px 10px 0 0;overflow:hidden}
+.ruler b{font-size:9px;font-weight:400;color:#2E3D4C;min-width:41.5px;padding-left:5px;line-height:24px;border-left:1px solid var(--line)}
+.grid{position:absolute;inset:24px 0 0 0;overflow:hidden}
+.rowline{height:29px;border-bottom:1px solid rgba(174,185,196,.6);position:relative}
+.rowline:nth-child(even){background:var(--alt)}
+.rowline:nth-child(4n){background:#DCE3E9}
+.vlines{position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(to right, rgba(174,185,196,.75) 0 1px, transparent 1px 41.5px);
+}
+.vlines::after{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(to right, rgba(142,156,173,.9) 0 1.4px, transparent 1.4px 166px);}
+.clip{position:absolute;height:21px;background:#fff;border:1.8px solid var(--grn);border-radius:6px;
+  font-size:9px;color:#26333F;padding:3px 7px;cursor:grab;white-space:nowrap;overflow:hidden;top:4px}
+.clip:active{cursor:grabbing}
+.clip.sel{background:#E4F3DC;box-shadow:0 0 0 1px var(--gdk)}
+.playhead{position:absolute;top:0;bottom:0;width:2px;background:var(--gdk);pointer-events:none}
+.playhead::before{content:"";position:absolute;top:-4px;left:-5px;border:6px solid transparent;border-top-color:var(--gdk)}
+.status{height:30px;background:var(--panel);border-radius:15px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:10.5px;color:var(--mut)}
+.view{display:none;height:100%;min-height:0}
+.view.on{display:flex;flex-direction:column}
+/* piano roll */
+.pr{display:grid;grid-template-columns:96px 1fr;flex:1;min-height:0;background:#EDF1F4}
+.keys{position:relative;background:#fff;border-right:1px solid var(--line);overflow:hidden}
+.key{height:31px;border-bottom:1px solid var(--line);position:relative}
+.key.black::before{content:"";position:absolute;left:0;top:0;width:58px;height:16px;background:#2B3744;border-radius:2px}
+.roll{position:relative;overflow:hidden}
+.note{position:absolute;height:19px;background:#fff;border:1.8px solid var(--grn);border-radius:5px;cursor:grab}
+.note.sel{background:#E4F3DC;box-shadow:0 0 0 1px var(--gdk)}
+.lanes{height:auto;background:var(--hd);border-radius:8px;margin:6px;padding:6px 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{border:1px solid var(--edg);background:#fff;border-radius:13px;padding:4px 12px;font-size:10.5px;cursor:pointer}
+.chip.on{background:var(--grn);border-color:var(--gdk)}
+.cc{height:46px;background:#fff;border-radius:8px;margin:0 6px 6px;position:relative;overflow:hidden}
+.cc i{position:absolute;bottom:0;width:4px;background:var(--gdk)}
+/* inspector */
+.ins{padding:10px 12px;font-size:11px}
+.ins h4{margin:14px 0 6px;font-size:9px;letter-spacing:.12em;color:var(--mut);font-weight:600}
+.ins h4:first-child{margin-top:0}
+.kv{display:flex;justify-content:space-between;border-bottom:1px solid #C9D2DA;padding:4px 0;font-size:11px}
+.kv span:first-child{color:#3D4C59}
+.ksgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.ks{border:1px solid var(--edg);background:#fff;border-radius:8px;padding:6px;font-size:10.5px;text-align:left;cursor:pointer}
+.ks.on{background:var(--grn);border-color:var(--gdk)}
+.slider{height:8px;background:var(--edg);border-radius:4px;position:relative;margin:8px 0 4px;cursor:pointer}
+.slider i{position:absolute;left:0;top:0;bottom:0;background:var(--gdk);border-radius:4px}
+.slider b{position:absolute;top:-6px;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--gdk);margin-left:-10px}
+/* mixer */
+.mix{display:flex;gap:8px;padding:8px;overflow:auto;align-items:flex-start}
+.strip{width:124px;flex:0 0 auto;background:var(--soft);border:1px solid var(--edg);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.strip.sel{background:#fff;border:2px solid var(--grn)}
+.strip h5{margin:0;font-size:10px;display:flex;justify-content:space-between;align-items:center}
+.strip h5 i{width:8px;height:8px;border-radius:50%;background:var(--grn);border:1px solid var(--gdk)}
+.slot{height:16px;border:1px solid var(--edg);background:#fff;border-radius:4px}
+.knob{width:30px;height:30px;border-radius:50%;background:#fff;border:1px solid var(--edg);margin:2px auto;position:relative}
+.knob::after{content:"";position:absolute;left:50%;top:50%;width:2px;height:11px;background:var(--gdk);transform:rotate(-40deg);transform-origin:0 0}
+.faders{display:flex;gap:6px;justify-content:center;height:170px;align-items:stretch}
+.track{width:12px;background:#C9D2DA;border-radius:6px;position:relative}
+.fill{position:absolute;left:0;right:0;bottom:0;background:var(--gdk);border-radius:6px}
+.meter{width:9px;background:#C9D2DA;border-radius:5px;position:relative;overflow:hidden}
+.meter i{position:absolute;left:0;right:0;bottom:0;background:#7FA36F}
+.handle{position:absolute;left:-8px;width:28px;height:14px;background:#fff;border:1.5px solid #3D4C59;border-radius:5px;cursor:ns-resize}
+.mstrip{border:2px solid #3D4C59;background:var(--hd)}
+.msbtn{display:flex;gap:5px}
+.msbtn .ms{flex:1}
+/* references */
+.refs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:10px}
+.sw{border-radius:8px;height:56px;border:1px solid #9AA7B3;cursor:copy}
+.sw span{display:block;font-size:9px;color:#3D4C59;margin-top:4px}
+.hrow{display:flex;align-items:center;gap:8px;font-size:9.5px;color:#3D4C59;margin:4px 0}
+.hrow b{height:12px;background:#fff;border:1px solid var(--edg);border-radius:3px;display:inline-block}
+h3.sec{font-size:9px;letter-spacing:.12em;color:var(--mut);margin:10px 12px 0}
+@media (max-width:1100px){
+  .main{grid-template-columns:1fr}
+  .tracks,.side{display:none}
+  .bars{gap:6px}
+  .menu{display:none}
+  body{overflow:auto}
+  .app{height:auto;min-height:100vh}
+  .arr{height:60vh}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="bars">
+    <div class="pill">
+      <span class="brand">DIVISI</span>
+      <div class="menu"><span>Fichier</span><span>Édition</span><span>Projet</span><span>Audio</span><span>MIDI</span><span>Vue</span></div>
+      <div class="tabs" id="tabs">
+        <div class="tab on" data-view="arr">Arrangement</div>
+        <div class="tab" data-view="comp">Composition</div>
+        <div class="tab" data-view="insp">Inspecteur</div>
+        <div class="tab" data-view="mix">Mixage</div>
+        <div class="tab" data-view="refs">Références</div>
+      </div>
+    </div>
+
+    <div class="pill">
+      <div class="tp">
+        <button class="tbtn" title="Retour au début" onclick="rewind()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="currentColor" d="M6.6 16 14 11.2v9.6zM14.6 16 22 11.2v9.6z"/></svg></button>
+        <button class="tbtn" id="play" title="Lecture (espace)" onclick="togglePlay()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2.6"/><path fill="currentColor" d="M13.1 10.2 23.4 16 13.1 21.8z"/></svg></button>
+        <button class="tbtn" title="Stop" onclick="stop()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="11.5" y="11.5" width="9" height="9" rx="2.1" fill="currentColor"/></svg></button>
+        <button class="tbtn" title="Enregistrement"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="16" cy="16" r="4.8" fill="currentColor"/></svg></button>
+      </div>
+      <div class="sep"></div>
+      <div class="readout" id="pos">001.01.000</div>
+      <div class="sep"></div>
+      <div class="bpm">140BPM</div>
+      <div class="tbtn" title="Métronome"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" d="M16 4.4 9.4 27.6h13.2z"/><path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M16 23.2 21.4 8.6"/><circle cx="21.8" cy="8" r="1.8" fill="currentColor"/></svg></div>
+      <div class="tbtn" title="Boucle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M7.6 16a8.4 8.4 0 018.4-8.4h7v-3.4l5.4 4.4-5.4 4.4v-3.4h-7a6.4 6.4 0 000 12.8"/><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M24.4 16a8.4 8.4 0 01-8.4 8.4h-7v3.4l-5.4-4.4 5.4-4.4v3.4h7a6.4 6.4 0 000-12.8"/></svg></div>
+      <div class="readout" style="font-size:11px">4/4</div>
+    </div>
+
+    <div class="pill tools" id="tools"></div>
+  </div>
+
+  <div class="main">
+    <div class="panel tracks">
+      <div class="ph">Pistes <span style="font-weight:400;color:var(--mut)">21</span></div>
+      <div class="pb" id="tracklist"></div>
+    </div>
+
+    <div class="panel" style="padding:0;background:transparent">
+      <!-- ARRANGEMENT -->
+      <div class="view on" data-view="arr">
+        <div class="arr">
+          <div class="ruler" id="ruler"></div>
+          <div class="grid" id="grid">
+            <div class="vlines"></div>
+            <div id="rows"></div>
+            <div id="clips"></div>
+            <div class="playhead" id="ph" style="left:0"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPOSITION -->
+      <div class="view" data-view="comp">
+        <div class="panel" style="flex:1;min-height:0">
+          <div class="ph">Violons 1 · Éditeur clavier <span style="font-weight:400;color:var(--mut)">Legato · CC1</span></div>
+          <div class="pr">
+            <div class="keys" id="keys"></div>
+            <div class="roll" id="roll"><div class="vlines"></div><div id="notes"></div></div>
+          </div>
+          <div class="lanes" id="arts"></div>
+          <div class="cc" id="cc"></div>
+        </div>
+      </div>
+
+      <!-- INSPECTEUR -->
+      <div class="view" data-view="insp">
+        <div class="panel" style="flex:1;min-height:0">
+          <div class="ph">Inspecteur · Violons 1</div>
+          <div class="ins" style="overflow:auto">
+            <h4>INSTRUMENT</h4>
+            <div class="kv"><span>Banque</span><span>Spitfire Symphony</span></div>
+            <div class="kv"><span>Patch</span><span>Violins 1 · Legato</span></div>
+            <div class="kv"><span>Sortie</span><span>Cordes — St. Out 1</span></div>
+            <div class="kv"><span>Voies</span><span>16 · polyphonie 64</span></div>
+            <h4>ARTICULATIONS</h4>
+            <div class="ksgrid" id="ksgrid"></div>
+            <h4>MIXAGE</h4>
+            <div style="font-size:11px;color:#3D4C59">Volume <b id="volLabel" style="float:right;color:#0C1420">-6,0 dB</b></div>
+            <div class="slider" id="vol"><i style="width:68%"></i><b style="left:68%"></b></div>
+            <div class="kv"><span>Panoramique</span><span>C 12</span></div>
+            <h4>INSERTS</h4>
+            <div class="kv"><span>1</span><span>Pro-Q 4 · coupe 40 Hz</span></div>
+            <div class="kv"><span>2</span><span>Kontakt 7 · 2,1 ms</span></div>
+            <div class="kv"><span>3</span><span>libre</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MIXAGE -->
+      <div class="view" data-view="mix">
+        <div class="panel" style="flex:1;min-height:0">
+          <div class="ph">Console de mixage <span style="font-weight:400;color:var(--mut)">21 tranches · master stéréo</span></div>
+          <div class="mix" id="mix"></div>
+        </div>
+      </div>
+
+      <!-- REFERENCES -->
+      <div class="view" data-view="refs">
+        <div class="panel flat">
+          <div class="ph">Références · palette, hauteurs, états</div>
+          <h3 class="sec">COULEURS</h3>
+          <div class="refs" id="swatches"></div>
+          <h3 class="sec">HAUTEURS</h3>
+          <div style="padding:0 12px 8px" id="heights"></div>
+          <h3 class="sec">BOUTONS</h3>
+          <div style="padding:0 12px 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center" id="states"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel side">
+      <div class="ph" id="sideTitle">Inspecteur</div>
+      <div class="ins" id="side" style="overflow:auto"></div>
+    </div>
+  </div>
+
+  <div class="status">
+    <span id="left">48 kHz · 24 bit · 4 entrées actives · latence 4,8 ms · 0 xrun</span>
+    <span id="right">Divisi 1.0 · maquette interactive</span>
+  </div>
+</div>
+<script>
+const ICONS = {"sel":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><rect width=\"48\" height=\"48\" rx=\"11\" fill=\"#415A90\"/><path fill=\"#fff\" d=\"M16.4 10.8v25.4l6.2-5.9 3.9 8.4 4.6-2.1-3.9-8.2h7.8z\"/></svg>","txt":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><rect width=\"48\" height=\"48\" rx=\"11\" fill=\"#415A90\"/><path fill=\"#fff\" d=\"M15.4 11.8h17.2v3.6h-6.4v17.2h6.4v3.6H15.4v-3.6h6.4V15.4h-6.4z\"/></svg>","pencil":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><rect width=\"48\" height=\"48\" rx=\"11\" fill=\"#415A90\"/><path fill=\"#fff\" d=\"M33.2 8.6l6.2 6.2-21 21-7.7 1.5 1.5-7.7z\"/><path fill=\"#415A90\" d=\"M12.9 33.4l4.3.9-3.5 3.4z\"/></svg>","erase":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><rect width=\"48\" height=\"48\" rx=\"11\" fill=\"#415A90\"/><g transform=\"rotate(-38 24 24)\"><rect x=\"11\" y=\"16.5\" width=\"26\" height=\"15\" rx=\"3.2\" fill=\"#fff\"/><rect x=\"11\" y=\"24.6\" width=\"26\" height=\"3.4\" fill=\"#415A90\"/></g></svg>","brush":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><rect width=\"48\" height=\"48\" rx=\"11\" fill=\"#415A90\"/><g transform=\"rotate(45 24 24)\"><rect x=\"21.2\" y=\"7\" width=\"5.6\" height=\"19\" rx=\"2.4\" fill=\"#fff\"/><path fill=\"#fff\" d=\"M20 27h8l-4 13z\"/></g></svg>","cut":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><rect width=\"48\" height=\"48\" rx=\"11\" fill=\"#415A90\"/><circle cx=\"16.6\" cy=\"32.6\" r=\"4.8\" fill=\"#fff\"/><circle cx=\"16.6\" cy=\"32.6\" r=\"2\" fill=\"#415A90\"/><circle cx=\"31.4\" cy=\"32.6\" r=\"4.8\" fill=\"#fff\"/><circle cx=\"31.4\" cy=\"32.6\" r=\"2\" fill=\"#415A90\"/><path fill=\"#fff\" d=\"M18.9 28.2 32.6 8.6l3.6 2.6L22.6 30.6z\"/><path fill=\"#fff\" d=\"M29.1 28.2 15.4 8.6l-3.6 2.6 13.6 19.4z\"/></svg>","slip":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><rect width=\"48\" height=\"48\" rx=\"11\" fill=\"#415A90\"/><g transform=\"rotate(45 24 24)\"><rect x=\"11\" y=\"13\" width=\"15\" height=\"15\" rx=\"2.6\" fill=\"#fff\"/><rect x=\"22\" y=\"20\" width=\"15\" height=\"15\" rx=\"2.6\" fill=\"#fff\" stroke=\"#415A90\" stroke-width=\"2.6\"/></g></svg>","zoom":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><rect width=\"48\" height=\"48\" rx=\"11\" fill=\"#415A90\"/><circle cx=\"21\" cy=\"21\" r=\"9.4\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3.6\"/><path stroke=\"#fff\" stroke-width=\"5\" stroke-linecap=\"round\" d=\"M24.4 24.4l9.8 9.8\"/><path stroke=\"#fff\" stroke-width=\"3.2\" stroke-linecap=\"round\" d=\"M16.9 21h8.2M21 16.9v8.2\"/></svg>","hand":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><rect width=\"48\" height=\"48\" rx=\"11\" fill=\"#415A90\"/><path fill=\"#fff\" d=\"M16.6 23.4v-9a2 2 0 114 0v8.2h1.4V12a2 2 0 114 0v10.6h1.4v-7.4a2 2 0 114 0v7.4h1.4v-3.6a2 2 0 114 0v13.4c0 5.2-4 9.2-9.2 9.2h-3.4c-2.8 0-5-1.2-6.4-3.4l-6.6-8.8a2.2 2.2 0 013.5-2.6z\"/></svg>","keys":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><rect width=\"48\" height=\"48\" rx=\"11\" fill=\"#415A90\"/><rect x=\"10\" y=\"14\" width=\"28\" height=\"20\" rx=\"2.6\" fill=\"#fff\"/><path stroke=\"#415A90\" stroke-width=\"1.7\" d=\"M16.8 14v20M23.6 14v20M29.4 14v20\"/><rect x=\"14\" y=\"14\" width=\"2.6\" height=\"11.6\" fill=\"#415A90\"/><rect x=\"20.8\" y=\"14\" width=\"2.6\" height=\"11.6\" fill=\"#415A90\"/><rect x=\"26.6\" y=\"14\" width=\"2.6\" height=\"11.6\" fill=\"#415A90\"/></svg>","listen":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><rect width=\"48\" height=\"48\" rx=\"11\" fill=\"#415A90\"/><path fill=\"#fff\" d=\"M10.6 19.4h5.6l7-5.8v20.8l-7-5.8h-5.6z\"/><path fill=\"none\" stroke=\"#fff\" stroke-width=\"2.9\" stroke-linecap=\"round\" d=\"M28.4 18.2a7.6 7.6 0 010 11.6\"/><path fill=\"none\" stroke=\"#fff\" stroke-width=\"2.9\" stroke-linecap=\"round\" d=\"M32.8 14.2a13.4 13.4 0 010 19.6\"/></svg>","play":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><rect width=\"48\" height=\"48\" rx=\"11\" fill=\"#415A90\"/><path fill=\"#fff\" d=\"M17.4 12 35.4 24 17.4 36z\"/></svg>","trash":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><rect width=\"48\" height=\"48\" rx=\"11\" fill=\"#415A90\"/><rect x=\"14.6\" y=\"13.2\" width=\"18.8\" height=\"3.4\" rx=\"1.7\" fill=\"#fff\"/><rect x=\"20.4\" y=\"9.8\" width=\"7.2\" height=\"3\" rx=\"1.5\" fill=\"#fff\"/><path fill=\"#fff\" d=\"M17.2 18.4h13.6l-1.1 17.2a2.2 2.2 0 01-2.2 2h-7a2.2 2.2 0 01-2.2-2z\"/><path stroke=\"#415A90\" stroke-width=\"1.9\" stroke-linecap=\"round\" d=\"M21.6 22.4v11.2M26.4 22.4v11.2\"/></svg>"};
+
+const TOOLS = [
+  ["sel","Sélection"],["txt","Texte"],["pencil","Crayon"],["erase","Gomme"],
+  ["brush","Pinceau"],["cut","Ciseaux"],["slip","Glisser le contenu"],
+  ["zoom","Zoom"],["hand","Main"],["keys","Éditeur clavier"],
+  ["listen","Écoute"],["play","Lecture"],["trash","Supprimer"]
+];
+
+const TRACKS = [
+  ["p","Cordes",6],["t","Violons 1"],["t","Violons 2"],["t","Altos"],["t","Violoncelles"],["t","Contrebasses"],["t","Harpe"],
+  ["p","Bois",4],["t","Flûtes"],["t","Hautbois"],["t","Clarinettes"],["t","Bassons"],
+  ["p","Cuivres",4],["t","Cors"],["t","Trompettes"],["t","Trombones"],["t","Tuba"],
+  ["p","Percussions",4],["t","Timbales"],["t","Grosse caisse"],["t","Cymbales"],["t","Glockenspiel"]
+];
+
+const CLIPS = [
+  [0,1,4,"Thème A"],[1,5,3,"Thème A"],[2,13,6,"Contre-chant"],
+  [3,1,2,"Tenue"],[4,3,4,"Mélodie"],[5,15,4,"Divisi"],
+  [6,1,1,"Pizz"],[7,3,3,"Pizz"],[8,9,4,"Arpèges"],
+  [9,1,6,"Nappe"],[10,17,4,"Sourdine"],[11,1,2,"Fond"],[12,5,2,"Fond"],
+  [13,11,4,"Solos"],[14,1,3,"Stacc."],[15,6,4,"Motif"],[16,11,3,"Basses"],
+  [17,1,6,"Accords"],[18,12,4,"Fanfare"],[19,1,4,"Cuivrés"],[20,8,3,"Cluster"]
+];
+
+const ARTICULATIONS = ["Legato","Staccato","Spiccato","Sustain","Tremolo","Pizzicato","Sordine","Harmoniques","Col legno","Flautando","Sul tasto","Bartók"];
+const BAR = 41.5;
+
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+
+/* ---------- outils ---------- */
+$("#tools").innerHTML = TOOLS.map(([k,n],i)=>
+  `<button class="tool${i===0?" on":""}" data-tool="${k}" title="${n}" aria-label="${n}">${ICONS[k]}</button>`
+).join("");
+
+/* ---------- pistes ---------- */
+const tl = $("#tracklist");
+let firstTrack = null;
+TRACKS.forEach(([kind,name,n],idx)=>{
+  if(kind==="p"){
+    tl.insertAdjacentHTML("beforeend",`<div class="pupitre"><span>${name}</span><em>${n} pistes</em></div>`);
+  }else{
+    const el = document.createElement("div");
+    el.className = "tr"+(idx===1?" sel":"");
+    el.innerHTML = `<i class="dot"></i><span class="nm">${name}</span>
+      <span class="ms mute">M</span><span class="ms solo">S</span><span class="gain">-6</span>`;
+    el.onclick = e=>{
+      if(e.target.classList.contains("ms")){
+        e.target.classList.toggle("on"); return;
+      }
+      $$(".tr").forEach(t=>t.classList.remove("sel"));
+      el.classList.add("sel");
+      $("#sideTitle").textContent = "Inspecteur · "+name;
+      $("#left").textContent = name+" · piste sélectionnée · 001.01.000";
+      renderStripSelection(name);
+    };
+    tl.appendChild(el);
+    if(!firstTrack && idx===1) firstTrack = el;
+  }
+});
+
+/* ---------- réglette et grille ---------- */
+$("#ruler").innerHTML = Array.from({length:32},(_,i)=>`<b>${i+1}</b>`).join("");
+$("#rows").innerHTML = Array.from({length:22},()=>`<div class="rowline"></div>`).join("");
+
+/* ---------- clips ---------- */
+const clipsEl = $("#clips");
+CLIPS.forEach(([row,bar,len,label])=>{
+  const d = document.createElement("div");
+  d.className = "clip";
+  d.style.left = (bar*BAR)+"px";
+  d.style.width = (len*BAR-6)+"px";
+  d.style.top = (row*29+4)+"px";
+  d.textContent = label;
+  d.onpointerdown = e=>{
+    e.preventDefault();
+    d.setPointerCapture(e.pointerId);
+    d.classList.add("sel");
+    const startX = e.clientX, startLeft = parseFloat(d.style.left);
+    const move = ev=>{
+      const l = Math.max(0, startLeft + (ev.clientX-startX));
+      d.style.left = Math.round(l/BAR)*BAR + "px";
+    };
+    const up = ()=>{ d.removeEventListener("pointermove",move); d.removeEventListener("pointerup",up); };
+    d.addEventListener("pointermove",move); d.addEventListener("pointerup",up);
+  };
+  clipsEl.appendChild(d);
+});
+
+/* ---------- transport ---------- */
+let playing = false, pos = 0, timer = null;
+const phEl = $("#ph"), posEl = $("#pos");
+
+function fmt(sixteenths){
+  const bar = Math.floor(sixteenths/16)+1;
+  const beat = Math.floor((sixteenths%16)/4)+1;
+  const tick = (sixteenths%4)*240;
+  return String(bar).padStart(3,"0")+"."+String(beat).padStart(2,"0")+"."+String(tick).padStart(3,"0");
+}
+function paint(){
+  posEl.textContent = fmt(pos);
+  phEl.style.left = (pos*BAR/16)+"px";
+}
+function togglePlay(){
+  playing = !playing;
+  $("#play").innerHTML = playing ? "&#10073;&#10073;" : "&#9654;";
+  $("#play").classList.toggle("on", playing);
+  if(playing){ timer = setInterval(()=>{ pos++; if(pos>512) pos=0; paint(); }, 90); }
+  else clearInterval(timer);
+}
+function stop(){ playing=false; clearInterval(timer); $("#play").innerHTML="&#9654;"; $("#play").classList.remove("on"); }
+function rewind(){ pos=0; paint(); }
+paint();
+
+/* ---------- onglets ---------- */
+$$(".tab").forEach(t=>{
+  t.onclick = ()=>{
+    $$(".tab").forEach(x=>x.classList.remove("on"));
+    t.classList.add("on");
+    $$(".view").forEach(v=>v.classList.toggle("on", v.dataset.view===t.dataset.view));
+    $("#right").textContent = "Divisi 1.0 · "+t.textContent;
+  };
+});
+
+/* ---------- outil actif ---------- */
+$$(".tool").forEach(b=>{
+  b.onclick = ()=>{
+    $$(".tool").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");
+    $("#left").textContent = "Outil : "+b.title;
+  };
+});
+
+/* ---------- piano roll ---------- */
+const KEYS = Array.from({length:26},(_,i)=>i);
+$("#keys").innerHTML = KEYS.map(i=>`<div class="key${[1,3,6,8,10].includes(i%12)?" black":""}"></div>`).join("");
+const NOTES = [[1,2,2],[3,2,1.3],[2,3,2.6],[4,4,1.3],[4,5,2.6],[3,4,2],[1,5,3.3],[6,6,1.3],[6,7,2],[8,8,2.6],[6,9,1.3],[4,10,3.3],[3,11,2],[1,12,4]];
+$("#notes").innerHTML = NOTES.map(([row,beat,len],i)=>
+  `<div class="note" data-i="${i}" style="left:${beat*27.7}px;top:${row*31+6}px;width:${len*27.7}px"></div>`).join("");
+$$("#notes .note").forEach(n=>{
+  n.onpointerdown = e=>{
+    e.preventDefault(); n.setPointerCapture(e.pointerId);
+    const sx = e.clientX, sy = e.clientY, l0 = parseFloat(n.style.left), t0 = parseFloat(n.style.top);
+    const move = ev=>{
+      n.style.left = Math.max(0, Math.round((l0+ev.clientX-sx)/27.7)*27.7)+"px";
+      n.style.top = Math.max(0, Math.round((t0+ev.clientY-sy)/31)*31+6)+"px";
+    };
+    const up = ()=>{ n.removeEventListener("pointermove",move); n.removeEventListener("pointerup",up); };
+    n.addEventListener("pointermove",move); n.addEventListener("pointerup",up);
+  };
+});
+
+/* ---------- articulations ---------- */
+$("#arts").innerHTML = `<span style="font-size:9px;color:var(--mut)">ARTICULATIONS</span>`+
+  ARTICULATIONS.map((a,i)=>`<button class="chip${i===0?" on":""}">${a}</button>`).join("");
+$$("#arts .chip").forEach(c=>c.onclick=()=>{
+  $$("#arts .chip").forEach(x=>x.classList.remove("on"));
+  c.classList.add("on");
+  $("#left").textContent = "Articulation : "+c.textContent;
+});
+
+/* ---------- CC ---------- */
+$("#cc").innerHTML = Array.from({length:120},(_,i)=>{
+  const h = 10+26*(0.5+0.5*Math.sin(i*0.28));
+  return `<i style="left:${4+i*14.4}px;height:${h}px"></i>`;
+}).join("");
+
+/* ---------- inspecteur ---------- */
+$("#ksgrid").innerHTML = ARTICULATIONS.slice(0,9).map((a,i)=>`<button class="ks${i===0?" on":""}">${a}</button>`).join("");
+$$("#ksgrid .ks").forEach(b=>b.onclick=()=>b.classList.toggle("on"));
+
+const vol = $("#vol");
+function setVol(e){
+  const r = vol.getBoundingClientRect();
+  const p = Math.min(1, Math.max(0, (e.clientX-r.left)/r.width));
+  vol.querySelector("i").style.width = (p*100)+"%";
+  vol.querySelector("b").style.left = (p*100)+"%";
+  const db = (p*60-60).toFixed(1).replace(".",",");
+  $("#volLabel").textContent = db+" dB";
+}
+vol.onpointerdown = e=>{ vol.setPointerCapture(e.pointerId); setVol(e);
+  vol.onpointermove = ev=>setVol(ev);
+  vol.onpointerup = ()=>{ vol.onpointermove=null; };
+};
+
+/* ---------- console ---------- */
+const MIX = [["Violons 1",64],["Violons 2",70],["Altos",76],["Violoncelles",82],["Contrebasses",86],
+  ["Flûtes",88],["Hautbois",90],["Clarinettes",92],["Bassons",80],["Cors",72]];
+const mixEl = $("#mix");
+MIX.forEach(([name,level],i)=>{
+  const s = document.createElement("div");
+  s.className = "strip"+(i===0?" sel":"");
+  s.dataset.name = name;
+  s.innerHTML = `<h5><span>${name}</span><i></i></h5>
+    <div class="slot"></div><div class="slot"></div><div class="slot"></div>
+    <div class="knob"></div>
+    <div class="faders">
+      <div class="track" data-lvl="${level}"><div class="fill" style="height:${level}%"></div>
+        <div class="handle" style="top:${100-level-6}%"></div></div>
+      <div class="meter"><i style="height:${Math.min(96,level+6)}%"></i></div>
+      <div class="meter"><i style="height:${Math.min(96,level+2)}%"></i></div>
+    </div>
+    <div class="msbtn"><div class="ms mute">M</div><div class="ms solo">S</div></div>
+    <div class="slot" style="height:26px"></div>`;
+  s.onclick = e=>{
+    if(e.target.classList.contains("ms")){ e.target.classList.toggle("on"); return; }
+    $$(".strip").forEach(x=>x.classList.remove("sel"));
+    s.classList.add("sel");
+    $("#left").textContent = name+" · tranche sélectionnée";
+  };
+  const track = s.querySelector(".track"), handle = s.querySelector(".handle"), fill = s.querySelector(".fill");
+  const drag = e=>{
+    const box = track.getBoundingClientRect();
+    const p = Math.min(100, Math.max(4, (1-(e.clientY-box.top)/box.height)*100));
+    fill.style.height = p+"%";
+    handle.style.top = (100-p-6)+"%";
+    s.querySelectorAll(".meter i").forEach((m,k)=>m.style.height = Math.min(96,p+6-k*4)+"%");
+    track.dataset.lvl = p;
+  };
+  handle.onpointerdown = e=>{
+    e.preventDefault(); handle.setPointerCapture(e.pointerId);
+    handle.onpointermove = drag;
+    handle.onpointerup = ()=>{ handle.onpointermove=null; };
+  };
+  mixEl.appendChild(s);
+});
+const master = document.createElement("div");
+master.className = "strip mstrip";
+master.innerHTML = `<h5><span>MASTER</span></h5>
+  <div class="faders" style="height:200px">
+    <div class="meter" style="width:22px"><i style="height:82%"></i></div>
+    <div class="meter" style="width:22px"><i style="height:76%"></i></div>
+  </div>
+  <div class="kv" style="font-size:10px"><span>-3,2 dB</span><span>crête</span></div>
+  <div class="kv" style="font-size:9px;color:var(--mut)"><span>48 kHz</span><span>32 bit</span></div>`;
+mixEl.appendChild(master);
+
+function renderStripSelection(name){
+  $$(".strip").forEach(s=>s.classList.toggle("sel", s.dataset.name===name));
+}
+
+/* ---------- références ---------- */
+const SW = [["001942","fond"],["C8D1D9","panneau"],["FFFFFF","blanc"],["BEEBAB","accent"],
+  ["4E7A44","actif"],["B4553F","alerte"],["DAE1E7","en-tête"],["0C1420","encre"],["AEB9C4","trait"]];
+$("#swatches").innerHTML = SW.map(([hex,n])=>`<div><div class="sw" style="background:#${hex}" title="#${hex}" onclick="copyHex('${hex}')"></div><span>${n} #${hex}</span></div>`).join("");
+$("#heights").innerHTML = [["Barre de menus",34],["Barre d'outils",34],["Réglette",24],["Ligne de piste",29],["Pupitre",28],["Barre d'état",30]]
+  .map(([n,h])=>`<div class="hrow"><span style="width:130px">${n}</span><b style="width:${h*4}px;height:${h/2}px"></b><span>${h} px</span></div>`).join("");
+$("#states").innerHTML = `
+  <button class="chip">normal</button>
+  <button class="chip on">actif</button>
+  <button class="ms mute">M</button><button class="ms mute on">M</button>
+  <button class="ms solo">S</button><button class="ms solo on">S</button>`;
+function copyHex(h){ navigator.clipboard && navigator.clipboard.writeText("#"+h); $("#left").textContent = "Couleur #"+h+" copiée"; }
+
+/* ---------- raccourcis ---------- */
+document.addEventListener("keydown", e=>{
+  if(e.code==="Space"){ e.preventDefault(); togglePlay(); }
+  if(e.key==="1") clickTab(0); if(e.key==="2") clickTab(1);
+  if(e.key==="3") clickTab(2); if(e.key==="4") clickTab(3); if(e.key==="5") clickTab(4);
+});
+function clickTab(i){ $$(".tab")[i].click(); }
+
+/* ---------- colonne de droite ---------- */
+$("#side").innerHTML = `
+  <h4>PISTE</h4>
+  <div class="kv"><span>Nom</span><span>Violons 1</span></div>
+  <div class="kv"><span>Pupitre</span><span>Cordes</span></div>
+  <div class="kv"><span>Sortie</span><span>Cordes</span></div>
+  <h4>CLIP SÉLECTIONNÉ</h4>
+  <div class="kv"><span>Partie</span><span>Thème A</span></div>
+  <div class="kv"><span>Début</span><span>001.01.000</span></div>
+  <div class="kv"><span>Longueur</span><span>4 mesures</span></div>
+  <h4>ASTUCES</h4>
+  <div style="font-size:10.5px;color:#3D4C59;line-height:1.5">
+    Espace lance et arrête la lecture.<br>
+    Glisse un clip ou une note.<br>
+    Clique une piste pour la sélectionner.<br>
+    Touches 1 à 5 : changer d'espace.<br>
+    Les tuiles d'outils sont cliquables.
+  </div>`;
+
+$("#right").textContent = "Divisi 1.0 · maquette interactive";
+</script>
+</body>
+</html>
