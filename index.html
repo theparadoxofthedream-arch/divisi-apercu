@@ -244,17 +244,17 @@ if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded
 
     <div class="pill">
       <div class="tp">
-        <button class="tbtn" title="Retour au début" onclick="rewind()">&#9664;&#9664;</button>
-        <button class="tbtn" id="play" title="Lecture (espace)" onclick="togglePlay()">&#9654;</button>
-        <button class="tbtn" title="Stop" onclick="stop()">&#9632;</button>
-        <button class="tbtn" title="Enregistrement">&#9679;</button>
+        <button class="tbtn" title="Retour au début" onclick="rewind()"><img class="tic" alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22%233B3EAF%22%20d%3D%22M6.6%2016%2014%2011.2v9.6zM14.6%2016%2022%2011.2v9.6z%22%2F%3E%3C%2Fsvg%3E"></button>
+        <button class="tbtn" id="play" title="Lecture (espace)" onclick="togglePlay()"><img class="tic" alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2213%22%20fill%3D%22none%22%20stroke%3D%22%233B3EAF%22%20stroke-width%3D%222.6%22%2F%3E%3Cpath%20fill%3D%22%233B3EAF%22%20d%3D%22M13.1%2010.2%2023.4%2016%2013.1%2021.8z%22%2F%3E%3C%2Fsvg%3E"></button>
+        <button class="tbtn" title="Stop" onclick="stop()"><img class="tic" alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2213%22%20fill%3D%22none%22%20stroke%3D%22%233B3EAF%22%20stroke-width%3D%222.6%22%2F%3E%3Crect%20x%3D%2211.5%22%20y%3D%2211.5%22%20width%3D%229%22%20height%3D%229%22%20rx%3D%222.1%22%20fill%3D%22%233B3EAF%22%2F%3E%3C%2Fsvg%3E"></button>
+        <button class="tbtn" title="Enregistrement"><img class="tic" alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2213%22%20fill%3D%22none%22%20stroke%3D%22%233B3EAF%22%20stroke-width%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%224.8%22%20fill%3D%22%233B3EAF%22%2F%3E%3C%2Fsvg%3E"></button>
       </div>
       <div class="sep"></div>
       <div class="readout" id="pos">001.01.000</div>
       <div class="sep"></div>
-      <div class="readout">140,00</div><div class="unit">BPM</div>
-      <div class="tbtn" title="Métronome">&#9719;</div>
-      <div class="tbtn" title="Boucle">&#8635;</div>
+      <div class="bpmpill"><span class="bpmval">140,00</span><span class="bpmunit">BPM</span></div>
+      <div class="tbtn" title="Métronome"><img class="tic" alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%233B3EAF%22%20stroke-width%3D%222.4%22%20stroke-linejoin%3D%22round%22%20d%3D%22M16%204.4%209.4%2027.6h13.2z%22%2F%3E%3Cpath%20stroke%3D%22%233B3EAF%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20d%3D%22M16%2023.2%2021.4%208.6%22%2F%3E%3Ccircle%20cx%3D%2221.8%22%20cy%3D%228%22%20r%3D%221.8%22%20fill%3D%22%233B3EAF%22%2F%3E%3C%2Fsvg%3E"></div>
+      <div class="tbtn" title="Boucle"><img class="tic" alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%233B3EAF%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M7.6%2016a8.4%208.4%200%20018.4-8.4h7v-3.4l5.4%204.4-5.4%204.4v-3.4h-7a6.4%206.4%200%20000%2012.8%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%233B3EAF%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M24.4%2016a8.4%208.4%200%2001-8.4%208.4h-7v3.4l-5.4-4.4%205.4-4.4v3.4h7a6.4%206.4%200%20000-12.8%22%2F%3E%3C%2Fsvg%3E"></div>
       <div class="readout" style="font-size:11px">4/4</div>
     </div>
 
@@ -638,6 +638,11 @@ $("#right").textContent = "Divisi 1.0 · maquette interactive";
 </script>
 
 <style>
+/* ---- icônes du transport ---- */
+.tbtn .tic{width:20px;height:20px;display:block}
+.bpmpill{display:flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:12px;background:#3B3EAF;color:#fff}
+.bpmpill .bpmval{font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;color:#fff}
+.bpmpill .bpmunit{font-size:9px;color:#fff;opacity:.88}
 /* ---- grille horizontale de l'éditeur clavier ---- */
 .roll{background-color:#fff;background-image:
  repeating-linear-gradient(to bottom, rgba(12,20,32,.16) 0 1px, rgba(0,0,0,0) 1px 31px),
