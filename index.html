@@ -517,6 +517,17 @@ $("#tools").innerHTML = TOOLS.map(([k,n],i)=>
   `<button class="tool${i===0?" on":""}" data-tool="${k}" title="${n}" aria-label="${n}"><img src="${ICONS[k]}" alt="${n}"></button>`
 ).join("");
 
+
+/* ---------- ouverture du piano roll ---------- */
+function openComposition(trackName){
+  var tab=document.querySelector('.tab[data-view="comp"]');
+  if(tab) tab.click();
+  var t=document.querySelector('.flbar b');
+  if(t&&trackName) t.textContent=trackName;
+  var sel=document.querySelector('.flbar span');
+  if(sel) sel.textContent='· piano roll';
+}
+
 /* ---------- pistes ---------- */
 const tl = $("#tracklist");
 let firstTrack = null;
@@ -527,16 +538,23 @@ TRACKS.forEach(([kind,name,n],idx)=>{
     const el = document.createElement("div");
     el.className = "tr"+(idx===1?" sel":"");
     el.innerHTML = `<i class="dot"></i><span class="nm">${name}</span>
-      <span class="ms mute">M</span><span class="ms solo">S</span><span class="gain">-6</span>`;
+      <span class="ms mute">M</span><span class="ms solo">S</span><span class="gain" title="Double-clic sur la piste : piano roll">-6</span>`;
+    el.title = name+" · double-clic : ouvrir le piano roll";
     el.onclick = e=>{
       if(e.target.classList.contains("ms")){
         e.target.classList.toggle("on"); return;
       }
-      $$(".tr").forEach(t=>t.classList.remove("sel"));
+      $(".tr").forEach(t=>t.classList.remove("sel"));
       el.classList.add("sel");
       $("#sideTitle").textContent = "Inspecteur · "+name;
       $("#left").textContent = name+" · piste sélectionnée · 001.01.000";
       renderStripSelection(name);
+    };
+    el.ondblclick = e=>{
+      if(e.target.classList.contains("ms")) return;
+      e.preventDefault();
+      el.onclick(e);
+      openComposition(name);
     };
     tl.appendChild(el);
     if(!firstTrack && idx===1) firstTrack = el;
@@ -580,6 +598,14 @@ CLIPS.forEach(([row,bar,len,label])=>{
   d.title = label + " · " + trackAt(row);
   let curRow = row;
   d.onpointerdown = e=>{
+    var now=Date.now();
+    if(d._lp && now-d._lp<380 && Math.abs(e.clientX-d._lx)<7 && Math.abs(e.clientY-d._ly)<7){
+      d._lp=0; e.preventDefault(); e.stopPropagation();
+      d.classList.add("sel"); refreshSide(curRow, label);
+      openComposition(trackAt(curRow));
+      return;
+    }
+    d._lp=now; d._lx=e.clientX; d._ly=e.clientY;
     e.preventDefault();
     d.setPointerCapture(e.pointerId);
     d.classList.add("sel");
