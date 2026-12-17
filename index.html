@@ -416,7 +416,7 @@ function init(){
     '<button class="scbtn on" data-m="all">Tous les instruments</button>'+
     '<button class="scbtn" data-m="sections">Sections</button>'+
     '<button class="scbtn" data-m="instruments">Instruments</button>'+
-    '<select id="scsel" class="scsel"></select><span style="flex:1"></span><button class="scbtn" id="scadd" title="Ajouter une mesure">＋ Mesure</button><span class="scl">|</span><button class="scbtn" id="sczo" title="Dézoomer">−</button><button class="scbtn" id="sczi" title="Zoomer">+</button><span class="sczk" id="sczk">100 %</span>'+
+    '<select id="scsel" class="scsel"></select><span style="flex:1"></span><button class="scbtn" id="scadd" title="Ajouter une mesure">＋ Mesure</button><span class="scl">|</span><button class="scbtn" id="scundo" title="Annuler (Ctrl+Z)">↶</button><button class="scbtn" id="scredo" title="Rétablir (Ctrl+Maj+Z)">↷</button><span class="scl">|</span><button class="scbtn" id="sczo" title="Dézoomer">−</button><button class="scbtn" id="sczi" title="Zoomer">+</button><span class="sczk" id="sczk">100 %</span>'+
     '<span class="scl" id="scfoot">Lecture seule</span></div>'+
     '<div class="scbar2" id="scbar2"></div>'+'<div class="scsheet"><div class="scpage" id="scpage"></div></div></div>';
   refs.parentNode.appendChild(view);
@@ -531,6 +531,32 @@ function init(){
   page.addEventListener("contextmenu",function(e){ e.preventDefault(); var q=pos(e); if(q)delAt(q); });
   var scadd=view.querySelector("#scadd");
   if(scadd)scadd.onclick=function(){ NBARS+=1; if(window.DIVPR&&window.DIVPR.setBars)window.DIVPR.setBars(NBARS); draw(); setTimeout(function(){ sheet.scrollTop=sheet.scrollHeight; },30); };
+  var HIST=[], HI=-1, restoring=false;
+  function snap(){ return {n:JSON.stringify(window.DIVPR?window.DIVPR.list():[]), r:JSON.stringify(RESTS)}; }
+  function pushHist(){ if(restoring)return; if(!window.DIVPR)return; HIST=HIST.slice(0,HI+1); HIST.push(snap()); HI=HIST.length-1; if(HIST.length>60){HIST.shift();HI--;} }
+  function applyHist(s){
+    if(!window.DIVPR)return;
+    restoring=true;
+    var L=window.DIVPR.list(); L.length=0;
+    JSON.parse(s.n).forEach(function(x){ L.push(x); });
+    RESTS=JSON.parse(s.r);
+    window.DIVPR.paint(); draw();
+    restoring=false;
+  }
+  function undo(){ if(HI>0){ HI--; applyHist(HIST[HI]); } }
+  function redo(){ if(HI<HIST.length-1){ HI++; applyHist(HIST[HI]); } }
+  if(window.DIVPR){ HIST=[snap()]; HI=0; }
+  var bu=view.querySelector("#scundo"), br=view.querySelector("#scredo");
+  if(bu)bu.onclick=undo;
+  if(br)br.onclick=redo;
+  document.addEventListener("keydown",function(e){
+    if(!view.classList.contains("on"))return;
+    var z=(e.ctrlKey||e.metaKey)&&(e.key==="z"||e.key==="Z");
+    var y=(e.ctrlKey||e.metaKey)&&(e.key==="y"||e.key==="Y");
+    if(z&&e.shiftKey){ e.preventDefault(); redo(); }
+    else if(z){ e.preventDefault(); undo(); }
+    else if(y){ e.preventDefault(); redo(); }
+  });
   var bar2=view.querySelector("#scbar2");
   function chipC(k,v,g,l,ttl,on){ return '<button class="scchip'+(on?" on":"")+'" data-k="'+k+'" data-v="'+v+'" title="'+ttl+'"><b>'+g+'</b><i>'+l+'</i></button>'; }
   function grp(t,inner){ return '<div class="scgrp"><span class="scgl">'+t+'</span><div class="scgr">'+inner+'</div></div>'; }
@@ -645,7 +671,7 @@ function init(){
       var dd=Math.sqrt((nx-q.x)*(nx-q.x)+(ny-q.y)*(ny-q.y));
       if(dd<bd){ bd=dd; best=j; }
     }
-    if(best>=0&&bd<16){ L.splice(best,1); window.DIVPR.paint(); draw(); }
+    if(best>=0&&bd<16){ L.splice(best,1); window.DIVPR.paint(); draw(); pushHist(); }
   }
   var pen=view.querySelector("#scpen");
   if(pen){ pen.classList.toggle("on",PENCIL); pen.onclick=function(){ PENCIL=!PENCIL; pen.classList.toggle("on",PENCIL); }; }
@@ -658,7 +684,7 @@ function init(){
     var tr=liveTrack(), dd=effDur();
     if(REST){ (RESTS[tr]=RESTS[tr]||[]).push({b:Math.floor(q.t/4),t:q.t%4,d:dd}); }
     else { var nn=window.DIVPR.add(q.p,q.t,dd); nn.a=ART; nn.artName=ARTNAME; nn.dyn=DYN; window.DIVPR.paint(); }
-    e.preventDefault(); draw(); return;
+    e.preventDefault(); draw(); pushHist(); return;
     var svg=page.querySelector("svg"); if(!svg)return;
     var r=svg.getBoundingClientRect(), vb=svg.viewBox.baseVal;
     var x=(e.clientX-r.left)/r.width*vb.width, y=(e.clientY-r.top)/r.height*vb.height;
