@@ -328,11 +328,11 @@ TRACKS.forEach(([kind,name,n],idx)=>{
       if(role==="gm" || role==="gs"){
         const on = e.target.classList.toggle("on");
         const cls = role==="gm" ? "mute" : "solo";
-        $('.tr[data-g="'+gi+'"] .ms.'+cls).forEach(x=>x.classList.toggle("on", on));
+        $$('.tr[data-g="'+gi+'"] .ms.'+cls).forEach(x=>x.classList.toggle("on", on));
         e.stopPropagation();
         return;
       }
-      const kids = $('.tr[data-g="'+gi+'"]');
+      const kids = $$('.tr[data-g="'+gi+'"]');
       const hide = kids.length && kids[0].style.display !== "none";
       kids.forEach(k=>{ k.style.display = hide ? "none" : ""; });
     };
@@ -347,7 +347,7 @@ TRACKS.forEach(([kind,name,n],idx)=>{
       if(e.target.classList.contains("ms")){
         e.target.classList.toggle("on"); return;
       }
-      $(".tr").forEach(t=>t.classList.remove("sel"));
+      $$(".tr").forEach(t=>t.classList.remove("sel"));
       el.classList.add("sel");
       $("#sideTitle").textContent = "Inspecteur · "+name;
       $("#left").textContent = name+" · piste sélectionnée · 001.01.000";
